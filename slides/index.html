@@ -791,7 +791,10 @@
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const k = ease(clamp01((now - t0) / DUR));
-    for (const key in to) cur[key] = from[key] + (to[key] - from[key]) * k;
+    // the scene fades in only at the end of a camera move and out only at its start,
+    // so nothing is seen sweeping past on the way (e.g. the rig between the solver and the beds)
+    const kw = to.world > from.world ? smooth(.75, 1, k) : to.world < from.world ? smooth(0, .25, k) : k;
+    for (const key in to) cur[key] = from[key] + (to[key] - from[key]) * (key === 'world' ? kw : k);
     const cx = cur.cam0, cy = cur.cam1, s = Math.exp(cur.cam2);
     const toStage = (x, y) => [(x - cx) * s + W / 2, (y - cy) * s + H / 2];
 
