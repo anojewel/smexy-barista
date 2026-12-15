@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grind Size Finder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+  :root {
+    --bg: #0d0a08;
+    --cream: #f3e9dc;
+    --muted: #b8a898;
+    --crema: #d9a066;
+    --water: #bfe6ff;
+    --serif: ui-serif, "Iowan Old Style", "Palatino", Georgia, serif;
+    --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --out: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--cream); cursor: default; }
+  body.idle { cursor: none; }
+
+  /* Fixed 1920x1080 stage, scaled to fit any screen */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: center;
+    background: radial-gradient(ellipse 70% 80% at 40% 45%, #2b1e15 0%, #15100c 55%, var(--bg) 100%);
+    overflow: hidden;
+  }
+  #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+  /* Slides: text layers over the 3D scene */
+  .slide { position: absolute; inset: 0; pointer-events: none; }
+  .slide.on { pointer-events: auto; }
+  .b {
+    opacity: 0; transform: translateY(18px);
+    /* exit: fade only, all at once; slide back down only after it's invisible */
+    transition: opacity .25s ease, transform 0s linear .25s;
+  }
+  .slide.on .b {
+    opacity: 1; transform: none;
+    transition: opacity .7s var(--out) var(--d, .35s), transform .8s var(--out) var(--d, .35s);
+  }
+  .d1 { --d: .35s; } .d2 { --d: .47s; } .d3 { --d: .56s; } .d4 { --d: .62s; }
+
+  .block { position: absolute; }
+  .eyebrow { font: 600 26px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--crema); margin-bottom: 28px; }
+  h1 { font: 500 150px/.92 var(--serif); letter-spacing: -.02em; }
+  h2 { font: 500 80px/1.02 var(--serif); letter-spacing: -.01em; margin-bottom: 30px; }
+  p { font: 400 36px/1.4 var(--sans); color: var(--muted); }
+  p + p { margin-top: 18px; }
+  em { font-style: normal; color: var(--cream); }
+  .small { font-size: 28px; }
+
+  .repo {
+    display: inline-flex; align-items: center; gap: 18px;
+    padding: 22px 30px; border: 1.5px solid rgba(243,233,220,.28); border-radius: 18px;
+    color: var(--cream); text-decoration: none; font: 500 32px/1 var(--mono);
+    background: rgba(13,10,8,.35);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .repo:hover { border-color: var(--crema); background: rgba(217,160,102,.08); }
+  .repo span { font: 600 22px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--crema); }
+
+  .measures { list-style: none; padding: 0; margin-top: 8px; }
+  .measures li { font: 400 36px/1.3 var(--sans); color: var(--muted); padding: 14px 0; border-top: 1px solid rgba(243,233,220,.12); display: flex; justify-content: space-between; gap: 40px; }
+  .measures li:last-child { border-bottom: 1px solid rgba(243,233,220,.12); }
+  .measures .tex { color: var(--cream); }
+
+  .formula { color: var(--cream); }
+  .formula .katex { font-size: 1.15em; }
+  .formula.big .katex { font-size: 2.6em; }
+
+  /* HUD: decorations tied to the 3D scene, faded by script */
+  .hud { position: absolute; opacity: 0; pointer-events: none; }
+  #watch { left: 160px; top: 650px; width: 260px; height: 260px; }
+  #watch svg { width: 100%; height: 100%; }
+  #watch .track { fill: none; stroke: rgba(243,233,220,.14); stroke-width: 6; }
+  #watch .prog { fill: none; stroke: var(--crema); stroke-width: 6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 100px 100px; }
+  #watch .readout { position: absolute; inset: 0; display: grid; place-items: center; font: 500 62px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  #watch .readout small { font-size: 28px; color: var(--muted); margin-left: 4px; }
+
+  #bracket { width: 1px; border-left: 2px solid rgba(243,233,220,.6); }
+  #bracket::before, #bracket::after { content: ""; position: absolute; left: -2px; width: 18px; border-top: 2px solid rgba(243,233,220,.6); }
+  #bracket::before { top: 0; } #bracket::after { bottom: 0; }
+  #bracket .lab { position: absolute; right: 22px; white-space: nowrap; font-size: 32px; color: var(--cream); transform: translateY(-50%); }
+  #bracket .top { top: 0; } #bracket .bot { top: 100%; color: var(--muted); }
+  #bracket .arrow { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); font: 400 40px/1 var(--sans); color: var(--water); }
+
+  .bedlab { position: absolute; transform: translate(-50%, 0); font: 500 34px/1 var(--sans); color: var(--cream); white-space: nowrap; text-align: center; }
+  .bedlab small { display: block; margin-top: 10px; font: 400 24px/1 var(--sans); color: var(--muted); }
+
+  #progress { position: absolute; right: 70px; bottom: 56px; display: flex; gap: 10px; }
+  #progress i { width: 26px; height: 4px; border-radius: 2px; background: rgba(243,233,220,.18); transition: background .4s ease; }
+  #progress i.on { background: var(--crema); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b, .slide.on .b { transition: opacity .2s ease; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <!-- 1. Title: portafilter + cup left, title right -->
+  <section class="slide" data-scene="title">
+    <div class="block" style="right:140px; top:190px; width:860px;">
+      <div class="eyebrow b d1">CFD final project</div>
+      <h1 class="b d1">Grind Size<br>Finder</h1>
+      <p class="b d2" style="margin-top:40px; max-width:720px;">One test shot tells you how much finer or coarser to grind.</p>
+    </div>
+    <div class="block b d3" style="right:140px; bottom:150px;">
+      <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener"><span>Check the repo</span>github.com/anojewel/smexy-barista</a>
+    </div>
+  </section>
+
+  <!-- 2. The problem -->
+  <section class="slide" data-scene="problem">
+    <div class="block" style="left:140px; top:150px; width:800px;">
+      <h2 class="b d1">Dialing in is trial and error</h2>
+      <p class="b d2">New dose, new ratio, new time: guess a grind, pull a shot, taste, repeat. Every miss is a wasted shot.</p>
+    </div>
+  </section>
+
+  <!-- 3. One test shot -->
+  <section class="slide" data-scene="pour">
+    <div class="block" style="left:140px; top:150px; width:760px;">
+      <h2 class="b d1">One test shot</h2>
+      <ul class="measures b d2">
+        <li>dry coffee in <span class="tex">m_1</span></li>
+        <li>espresso out <span class="tex">r_1 m_1</span></li>
+        <li>shot time <span class="tex">\Delta t_1</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Zoom into the puck -->
+  <section class="slide" data-scene="puck">
+    <div class="block" style="left:140px; top:200px; width:600px;">
+      <h2 class="b d1">Inside the puck</h2>
+      <p class="b d2">The machine pushes water through packed grains. How fast it gets through is Darcy's law:</p>
+      <div class="formula b d3" style="margin:34px 0 26px; font-size:44px;"><span class="tex" data-display>u = \frac{k}{\mu}\,\frac{\Delta p}{H}</span></div>
+      <p class="b d4 small"><em>k</em> is permeability: how easily the bed lets water through.</p>
+    </div>
+  </section>
+
+  <!-- 5. Grind size vs flow -->
+  <section class="slide" data-scene="grind">
+    <div class="block" style="left:140px; top:110px; width:1000px;">
+      <h2 class="b d1">Finer grind, slower water</h2>
+      <p class="b d2">The gaps between grains act like tiny tubes. Bigger grains, wider tubes, faster flow.</p>
+    </div>
+    <div class="block formula b d3" style="right:160px; top:150px; font-size:56px;"><span class="tex">k \propto d^2</span></div>
+  </section>
+
+  <!-- 6. The law -->
+  <section class="slide" data-scene="law">
+    <div class="block" style="left:0; right:0; top:170px; text-align:center;">
+      <h2 class="b d1">Divide the next shot by the test shot</h2>
+      <div class="formula big b d2" style="margin:70px 0 80px; font-size:44px;"><span class="tex" data-display>\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\,\frac{\Delta t_1}{\Delta t}}</span></div>
+      <p class="b d3" style="max-width:1200px; margin:0 auto;">Pressure, basket, water and the bean all cancel. Only the scale and the timer are left.</p>
+      <p class="b d4 small" style="margin-top:28px;">The app solves the same flow with my own FVM solver, <em>sexyefdy</em>, as a check.</p>
+    </div>
+  </section>
+
+  <!-- 7. Close -->
+  <section class="slide" data-scene="end">
+    <div class="block" style="left:140px; top:220px; width:860px;">
+      <div class="eyebrow b d1">Next</div>
+      <h2 class="b d1">Test it on real shots</h2>
+      <p class="b d2">The formula is ready. Now it needs a scale, a timer and a lot of coffee.</p>
+    </div>
+    <div class="block b d3" style="left:140px; bottom:150px;">
+      <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener"><span>Check the repo</span>github.com/anojewel/smexy-barista</a>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="watch" class="hud">
+    <svg viewBox="0 0 200 200">
+      <circle class="track" cx="100" cy="100" r="88"/>
+      <circle class="prog" cx="100" cy="100" r="88" pathLength="1" stroke-dasharray="0 1"/>
+    </svg>
+    <div class="readout"><div><span id="secs">0.0</span><small>s</small></div></div>
+  </div>
+  <div id="bracket" class="hud">
+    <span class="lab top"><span class="tex">p = \Delta p</span></span>
+    <span class="lab bot"><span class="tex">p = 0</span></span>
+    <span class="arrow">↓</span>
+  </div>
+  <div class="bedlab hud" data-bed="0">fine<small>slow</small></div>
+  <div class="bedlab hud" data-bed="1">medium</div>
+  <div class="bedlab hud" data-bed="2">coarse<small>fast</small></div>
+
+  <nav id="progress"></nav>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+(() => {
+  const W = 1920, H = 1080;
+  const $ = s => document.querySelector(s);
+  const stage = $('#stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('.tex').forEach(el =>
+    katex.render(el.textContent, el, { displayMode: el.hasAttribute('data-display'), throwOnError: false }));
+
+  // ---------- renderer ----------
+  const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.localClippingEnabled = true;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 100);
+
+  function fit() {
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    renderer.setPixelRatio(Math.min(2.5, s * devicePixelRatio));
+    renderer.setSize(W, H, false);
+  }
+  addEventListener('resize', fit); fit();
+
+  // Soft studio reflections for the steel
+  {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = new THREE.Scene();
+    env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x5a4636, side: THREE.BackSide })));
+    const panel = (w, h, p, k, c = 0xffffff) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+      m.position.set(...p); m.lookAt(0, 0, 0); env.add(m);
+    };
+    panel(12, 4, [0, 12, 4], 6);
+    panel(4, 9, [-12, 3, 6], 4, 0xffe0c0);
+    panel(3, 9, [12, 2, -4], 1.8, 0xcfe0ff);
+    scene.environment = pmrem.fromScene(env, 0.03).texture;
+  }
+  const key = new THREE.DirectionalLight(0xfff0e0, 2.4); key.position.set(4, 8, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffb878, 2.0); rim.position.set(-6, 3, -5); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xfff3e6, 0x1a120d, 0.6));
+
+  // Round soft dot for particles and shadows
+  function radialTexture(inner, outer) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const dotTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+
+  // Cutaway: everything with this plane loses its z > constant half
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
+
+  // Materials that fade with the rig
+  const rigMats = [];
+  const rm = m => (rigMats.push(m), m);
+  const steel = rm(new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.24, side: THREE.DoubleSide, clippingPlanes: [cutPlane] }));
+  const steelSolid = rm(new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.24 }));
+  const gripMat = rm(new THREE.MeshStandardMaterial({ color: 0x1b1512, roughness: 0.45, metalness: 0.05 }));
+  const ceramic = rm(new THREE.MeshStandardMaterial({ color: 0xf2ede5, roughness: 0.2, metalness: 0 }));
+  const crema = rm(new THREE.MeshStandardMaterial({ color: 0x9a5626, roughness: 0.4, metalness: 0 }));
+  const streamMat = rm(new THREE.MeshStandardMaterial({ color: 0x3a1a09, roughness: 0.12, metalness: 0, emissive: 0x140602 }));
+  const shadowMat = rm(new THREE.MeshBasicMaterial({ map: radialTexture('rgba(0,0,0,.55)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
+  const grainMat = rm(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane] }));
+
+  const rig = new THREE.Group(); scene.add(rig);
+
+  // ---------- portafilter ----------
+  const pf = new THREE.Group(); pf.position.set(0, 1.0, 0); rig.add(pf);
+  {
+    const prof = [[0, -0.03], [0.84, -0.03], [0.97, 0.02], [1.04, 0.12], [1.04, 0.48], [1.16, 0.5], [1.16, 0.6],
+      [0.98, 0.6], [0.98, 0.13], [0.93, 0.05], [0.83, 0.02], [0, 0.02]].map(([x, y]) => new THREE.Vector2(x, y));
+    pf.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 120), steel));
+    for (const s of [-1, 1]) { // bayonet ears
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.22), steel);
+      ear.position.set(0, 0.55, s * 1.22); pf.add(ear);
+    }
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.42, 0.32, 64), steel);
+    body.position.y = -0.19; pf.add(body);
+    const block = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 32), steel);
+    block.position.y = -0.41; pf.add(block);
+    for (const s of [-1, 1]) {
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.24, 20), steelSolid);
+      sp.position.set(s * 0.13, -0.55, 0); sp.rotation.z = s * 0.18; pf.add(sp);
+    }
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 24), steelSolid);
+    arm.rotation.z = Math.PI / 2 + 0.1; arm.position.set(1.45, 0.1, 0); pf.add(arm);
+    const grip = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 1.8, 8, 32), gripMat);
+    grip.rotation.z = Math.PI / 2 + 0.1; grip.position.set(2.75, -0.03, 0); pf.add(grip);
+  }
+
+  // Coffee grains: irregular, faceted
+  const grainGeo = new THREE.IcosahedronGeometry(1, 0);
+  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(),
+        tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpC = new THREE.Color();
+  function setGrain(mesh, i, x, y, z, r) {
+    tmpP.set(x, y, z);
+    tmpE.set(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28)); tmpQ.setFromEuler(tmpE);
+    tmpS.set(r * rand(0.8, 1.2), r * rand(0.7, 1.1), r * rand(0.8, 1.25));
+    mesh.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
+    tmpC.setHSL(rand(0.06, 0.085), rand(0.4, 0.6), rand(0.1, 0.22));
+    mesh.setColorAt(i, tmpC);
+  }
+
+  // The puck inside the basket
+  {
+    const N = 1500, puck = new THREE.InstancedMesh(grainGeo, grainMat, N);
+    for (let i = 0; i < N; i++) {
+      let x, z; do { x = rand(-0.93, 0.93); z = rand(-0.93, 0.93); } while (x * x + z * z > 0.93 * 0.93);
+      setGrain(puck, i, x, rand(0.07, 0.42), z, rand(0.045, 0.065));
+    }
+    pf.add(puck);
+  }
+
+  // ---------- particles: water winding down through grains ----------
+  function makeFlow({ n, x0, x1, y0, y1, z, speed, amp, freq, size }) {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 4), seeds = [];
+    const water = new THREE.Color(0xbfe6ff);
+    for (let i = 0; i < n; i++) seeds.push({ x: rand(x0, x1), y: rand(y0, y1), ph: rand(0, 6.28), sp: speed * rand(0.75, 1.25) });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    const mat = new THREE.PointsMaterial({ size, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, opacity: 0 });
+    const points = new THREE.Points(geo, mat); points.renderOrder = 10;
+    const span = y1 - y0;
+    function update(dt) {
+      if (mat.opacity <= 0.001) return;
+      seeds.forEach((s, i) => {
+        s.y -= s.sp * dt;
+        if (s.y < y0) { s.y += span; s.x = rand(x0, x1); }
+        const x = Math.min(x1, Math.max(x0, s.x + amp * Math.sin(s.y * freq + s.ph)));
+        pos.set([x, s.y, z], i * 3);
+        const a = smooth(y0, y0 + 0.12 * span, s.y) * (1 - smooth(y1 - 0.12 * span, y1, s.y));
+        col.set([water.r, water.g, water.b, a], i * 4);
+      });
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    }
+    return { points, mat, update };
+  }
+
+  const puckFlow = makeFlow({ n: 240, x0: -0.88, x1: 0.88, y0: 0.06, y1: 0.44, z: 0.02, speed: 0.07, amp: 0.05, freq: 30, size: 0.075 });
+  pf.add(puckFlow.points);
+
+  // ---------- cup ----------
+  const cup = new THREE.Group(); cup.position.set(0, -1.41, 0); rig.add(cup);
+  const rIn = y => 0.42 + 0.36 * Math.pow(Math.max(0, y) / 0.85, 0.65);
+  {
+    const pts = [[0, 0], [0.34, 0], [0.37, 0.03], [0.39, 0.06]];
+    for (let y = 0.08; y <= 0.86; y += 0.04) pts.push([rIn(y) + 0.05, y]);
+    pts.push([rIn(0.88) + 0.03, 0.9], [rIn(0.88) - 0.005, 0.895]);
+    for (let y = 0.86; y >= 0.08; y -= 0.04) pts.push([rIn(y), y]);
+    pts.push([0, 0.07]);
+    cup.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 96), ceramic));
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 16, 48, Math.PI * 1.2), ceramic);
+    handle.rotation.z = -Math.PI * 0.6; handle.position.set(rIn(0.5) + 0.12, 0.48, 0); cup.add(handle);
+    const saucer = [[0, 0], [0.95, 0], [1.08, 0.05], [1.14, 0.1], [1.08, 0.1], [0.92, 0.055], [0.45, 0.035], [0, 0.035]];
+    const s = new THREE.Mesh(new THREE.LatheGeometry(saucer.map(([x, y]) => new THREE.Vector2(x, y)), 96), ceramic);
+    s.position.y = -0.035; cup.add(s);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), shadowMat);
+    sh.rotation.x = -Math.PI / 2; sh.position.y = -0.04; cup.add(sh);
+  }
+  const surface = new THREE.Mesh(new THREE.CircleGeometry(1, 72), crema);
+  surface.rotation.x = -Math.PI / 2; cup.add(surface);
+
+  // Two streams from the spouts; unit cylinders hanging from their top
+  const SPOUT_Y = 0.32;
+  const streams = [-1, 1].map(s => {
+    const g = new THREE.CylinderGeometry(0.022, 0.03, 1, 16, 1, true); g.translate(0, -0.5, 0);
+    const m = new THREE.Mesh(g, streamMat); m.position.x = s * 0.15; rig.add(m); return m;
+  });
+
+  // ---------- three beds: fine / medium / coarse ----------
+  const bedMats = [];
+  const BED_R = [0.045, 0.08, 0.13];
+  const beds = new THREE.Group(); beds.position.y = 1.2; scene.add(beds);
+  const bedFlows = [];
+  const bedLineMat = new THREE.LineBasicMaterial({ color: 0xf3e9dc, transparent: true, opacity: 0 });
+  const bedGrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, flatShading: true, transparent: true, opacity: 0 });
+  bedMats.push(bedLineMat, bedGrainMat);
+  BED_R.forEach((r, b) => {
+    const g = new THREE.Group(); g.position.x = (b - 1) * 2.25; beds.add(g);
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.6, 2.0, 0.34)), bedLineMat));
+    const step = 2 * r * 1.02, spots = [];
+    for (let y = -0.98 + r; y < 0.98 - r * 0.5; y += step * 0.88)
+      for (let x = -0.78 + r + rand(0, step); x < 0.78 - r * 0.6; x += step)
+        for (let z = -0.15 + r; z < 0.15 - r * 0.3 || z === -0.15 + r; z += step) spots.push([x, y, z]);
+    const mesh = new THREE.InstancedMesh(grainGeo, bedGrainMat, spots.length);
+    spots.forEach(([x, y, z], i) => setGrain(mesh, i, x + rand(-.3, .3) * r, y + rand(-.75, .75) * r, z, r));
+    g.add(mesh);
+    const speed = 0.07 * Math.pow(r / BED_R[0], 2); // Darcy + Kozeny-Carman: u ∝ k ∝ d²
+    const f = makeFlow({ n: 70, x0: -0.74, x1: 0.74, y0: -0.95, y1: 0.95, z: 0.2, speed, amp: r * 0.9, freq: 1 / (r * 1.6), size: 0.1 });
+    g.add(f.points); bedFlows.push(f);
+  });
+
+  // ---------- scenes: one camera state per slide ----------
+  const S = {
+    title:   { cam: [3.6, 1.3, 9.4],  tgt: [2.7, 0.0, 0],   rot: 1.35, rig: 1, cut: 0, pw: 0, beds: 0, watch: 0, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
+    problem: { cam: [-1.0, 0.9, 8.6], tgt: [-1.9, 0.0, 0],  rot: 0.7, rig: 1, cut: 0, pw: 0, beds: 0, watch: 1, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
+    pour:    { cam: [-1.0, 0.7, 7.6], tgt: [-1.7, -0.1, 0], rot: 0.7, rig: 1, cut: 0, pw: 0, beds: 0, watch: 1, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
+    puck:    { cam: [-1.15, 2.0, 5.2], tgt: [-1.2, 1.2, 0], rot: 0, rig: 1, cut: 1, pw: 1, beds: 0, watch: 0, br: 1, brA: [-1.3, 1.42, 1.06], labels: 0 },
+    grind:   { cam: [0, 1.1, 8.8],    tgt: [0, 1.7, 0],     rot: 0, rig: 0, cut: 1, pw: 0, beds: 1, watch: 0, br: 1, brA: [-3.45, 2.2, 0.2], labels: 1 },
+    law:     { cam: [0, 1.4, 11],     tgt: [0, 1.2, 0],     rot: 0, rig: 0, cut: 1, pw: 0, beds: 0, watch: 0, br: 0, brA: [-3.45, 2.2, 0.2], labels: 0 },
+    end:     { cam: [-2.0, 1.4, 9.4], tgt: [-2.6, 0.0, 0],  rot: 1.35, rig: 1, cut: 0, pw: 0, beds: 0, watch: 0, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
+  };
+  const flat = o => { const r = {}; for (const k in o) Array.isArray(o[k]) ? o[k].forEach((v, i) => r[k + i] = v) : r[k] = o[k]; return r; };
+  const names = slides.map(s => s.dataset.scene);
+  let cur = flat(S.title), from = cur, to = cur, t0 = 0;
+  const DUR = reduced ? 1 : 1600;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // ---------- slides ----------
+  const progress = $('#progress');
+  slides.forEach(() => progress.appendChild(document.createElement('i')));
+  let idx = -1, pourStart = Infinity;
+  function go(i, instant) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === idx) return;
+    idx = i;
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    [...progress.children].forEach((d, j) => d.classList.toggle('on', j <= i));
+    from = { ...cur }; to = flat(S[names[i]]); t0 = instant ? -1e9 : performance.now();
+    pourStart = names[i] === 'pour' ? performance.now() + (instant ? 0 : 900) : Infinity;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  stage.addEventListener('click', e => { if (!e.target.closest('a')) go(idx + 1); });
+  let idleT; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2000); });
+
+  // ---------- per frame ----------
+  const watch = $('#watch'), secsEl = $('#secs'), prog = $('#watch .prog');
+  const bracket = $('#bracket'), bedLabs = [...document.querySelectorAll('.bedlab')];
+  const v = new THREE.Vector3();
+  const toStage = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+  const SHOT = 28, SHOT_MS = 4800, GROW = 300;
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const k = ease(clamp01((now - t0) / DUR));
+    for (const key in to) cur[key] = from[key] + (to[key] - from[key]) * k;
+
+    // camera, with a slow breath so the scene never freezes
+    const br = reduced ? 0 : 1;
+    camera.position.set(cur.cam0 + br * 0.05 * Math.sin(now / 4300), cur.cam1 + br * 0.03 * Math.sin(now / 5100), cur.cam2);
+    camera.lookAt(cur.tgt0, cur.tgt1, cur.tgt2);
+
+    // rig fade
+    rig.visible = cur.rig > 0.002;
+    rig.rotation.y = cur.rot;
+    rigMats.forEach(m => {
+      const want = m === shadowMat ? true : cur.rig < 0.999;
+      if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; }
+      m.opacity = cur.rig;
+    });
+    // cutaway: slice plane sweeps from in front of the basket to its middle
+    cutPlane.constant = cur.cut < 0.001 ? 100 : 1.35 * (1 - cur.cut);
+    puckFlow.mat.opacity = cur.pw * cur.rig; puckFlow.update(dt);
+
+    // beds
+    beds.visible = cur.beds > 0.002;
+    bedLineMat.opacity = 0.35 * cur.beds; bedGrainMat.opacity = cur.beds;
+    bedGrainMat.depthWrite = cur.beds > 0.98;
+    bedFlows.forEach(f => { f.mat.opacity = cur.beds; f.update(dt); });
+
+    // the shot: constant flow, so the cup fills at a steady rate
+    const name = names[idx];
+    let p, el = now - pourStart;
+    if (name === 'title' || name === 'problem') p = 0;
+    else if (name === 'pour') p = clamp01(el / SHOT_MS);
+    else p = 1;
+    const h = 0.08 + 0.42 * p, surfaceY = cup.position.y + h;
+    surface.visible = p > 0.005;
+    surface.position.y = h; surface.scale.setScalar(rIn(h) * 0.995);
+    let top = SPOUT_Y, bottom = SPOUT_Y;
+    if (name === 'pour' && el > 0) {
+      const len = SPOUT_Y - surfaceY;
+      bottom = SPOUT_Y - len * clamp01(el / GROW);
+      if (el > SHOT_MS) top = SPOUT_Y - len * clamp01((el - SHOT_MS) / GROW);
+      bottom = Math.max(bottom, surfaceY);
+    }
+    streams.forEach(s => {
+      s.visible = top - bottom > 0.005;
+      s.position.y = top; s.scale.set(1 + 0.12 * Math.sin(now / 45 + s.position.x * 40), Math.max(0.001, top - bottom), 1);
+    });
+    const secs = SHOT * p;
+    secsEl.textContent = secs.toFixed(1);
+    prog.setAttribute('stroke-dasharray', `${secs / 30} 1`);
+    watch.style.opacity = cur.watch;
+
+    // HUD tied to 3D points
+    const [bx, byT] = toStage(cur.brA0, cur.brA1, 0), [, byB] = toStage(cur.brA0, cur.brA2, 0);
+    Object.assign(bracket.style, { left: bx + 'px', top: byT + 'px', height: (byB - byT) + 'px', opacity: cur.br });
+    bedLabs.forEach((l, b) => {
+      const [lx, ly] = toStage((b - 1) * 2.25, 1.2 - 1.12, 0);
+      Object.assign(l.style, { left: lx + 'px', top: ly + 'px', opacity: cur.labels });
+    });
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  go((parseInt(location.hash.slice(1)) || 1) - 1, true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
