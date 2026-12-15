@@ -330,7 +330,6 @@ $d$ could be timing noise alone, so they don't place a zero, and neither does a 
 
 **Assumptions.** Same bean and tamp (same packing and bulk density), the same pressure, the shot taken as steady, a puck
 that changes only with height (no channelling), and 1 g of espresso as 1 ml. A test shot far off the target leans hardest
-on these: a very fast shot may be channelling, and a big grind change makes more fines. The full derivation is in
-`main_derivation.ipynb`.
+on these: a very fast shot may be channelling, and a big grind change makes more fines.
 """
     )

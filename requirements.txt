@@ -1,7 +1,9 @@
 numpy>=2.0
 matplotlib>=3.8
-streamlit>=1.40
+# 👾 the version the app was tested with: older ones lack arguments it uses, like st.title(icon=)
+streamlit>=1.68
 # the solver, pinned to one commit so this repo always gets the version it was tested with
 sexyefdy @ git+https://github.com/anojewel/sexyefdy.git@35334e0
-# to run main_derivation.ipynb
+# 👾
+# to run the notebooks in Jupyter
 ipykernel
