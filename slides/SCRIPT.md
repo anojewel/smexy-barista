@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 to 10 minutes.
+A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
 
 ## What changed
 
@@ -65,20 +65,24 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ## 4. Rod
 
-**Screen.** The current *rod* scene. The puck's colour turns from coffee to a pressure colour map, in place. The basket walls thin into insulation, and the puck becomes the rod. $\frac{du}{dz} = 0$ is written once, then $\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right) = 0$.
+**Screen.** The current *rod* scene, one move per tap.
 
-**Say.** "Water in equals water out, so $\frac{du}{dz} = 0$. That turns Darcy into pure diffusion, the same equation as heating an insulated rod. It's our first homework."
+1. Darcy glides over from beat 3, and $\frac{d}{dz}u = 0$ appears below it, beside the arrows for water in and water out.
+2. Darcy's right side glides into the $u$ slot: $\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right) = 0$.
+3. The puck's colour turns into a temperature map, in place. The basket walls thin into insulation, the puck becomes the rod, and the equation crossfades to $\frac{d}{dx}\left(k\frac{dT}{dx}\right) = 0$.
+
+**Say.** "Water in equals water out, so $\frac{du}{dz} = 0$. Put Darcy in for $u$, and the minus sign drops, because the right side is zero. That's pure diffusion, the same equation as heating an insulated rod. It's our first homework."
 
 **Rubric:** methods, because it says why FVM diffusion is the right tool · about 30 s
 
 ## 5. Solver, the exact line, and verification
 
-**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, tracing $p(z)$. On the second tap, the exact straight line draws through them and $u = -\frac{k\,\Delta p}{\mu H}$ appears. On the third tap, a card with two rows:
+**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, tracing $p(z)$. On the second tap, the exact straight line draws through them, and Darcy appears beside it. On the third tap, $dp$ and $dz$ turn into the line's rise and run, $\Delta p$ and $H$, and glide into $u = -\frac{k\,\Delta p}{\mu H}$. On the fourth tap, a card with two rows:
 
 - $k = k_0$: $\varepsilon \approx 10^{-13}$ ✓
 - $k = k(z)$: $\varepsilon \propto \Delta z^2$ ✓
 
-**Say.** "I solve for $p(z)$ with my FVM code, cell by cell. For a uniform puck there's also an exact solution: a straight line, so $u = -\frac{k\,\Delta p}{\mu H}$. That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end."
+**Say.** "I solve for $p(z)$ with my FVM code, cell by cell. For a uniform puck there's also an exact solution: a straight line. Its slope $\frac{dp}{dz}$ is just $\Delta p$ over $H$, so Darcy gives $u = -\frac{k\,\Delta p}{\mu H}$. That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end."
 
 **Rubric:** methods and verify (solver against two exact solutions, with the convergence order) · about 50 s
 
@@ -109,13 +113,20 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 **Rubric:** formulate · about 70 s
 
-## 8. The dial isn't $d$
+## 8. From the grind ratio to the dial
 
-**Screen.** The current *dial* scene. Two burrs with grains between them, and the gap equal to $d$. The dial turns toward zero, and the gap closes before the dial reaches it. A marker drops where the burrs touch: $s_0$. $x := m\sqrt{r/\Delta t}$ appears under the scale-and-timer icon. Then $s - s_0 = Kx$.
+**Screen.** Two burrs on the left, with the gap $d$ between them. On the right, the grind ratio from beat 7, turned into $s - s_0 = Kx$ one move per tap. Terms glide from one line to the next.
 
-**Say.** "The gap between the burrs sets the grind size. But zero on the dial isn't $d = 0$. That's wherever the burrs touch, $s_0$. Define the flow size $x$, read off the scale and the timer. Then $s - s_0 = Kx$. Two unknowns, so two calibration shots."
+1. The grind ratio: $\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\frac{\Delta t_1}{\Delta t}}$.
+2. Each shot gathers on its own side: $\frac{d}{m\sqrt{r/\Delta t}} = \frac{d_1}{m_1\sqrt{r_1/\Delta t_1}}$.
+3. An underbrace names the orange side $c$, since it's the same for any shot.
+4. $d = c\,x$, and $m\sqrt{r/\Delta t}$ glides down into $x := m\sqrt{r/\Delta t}$.
+5. The burrs close until they touch: $d = 0 \iff s = s_0$. Then $d = g\,(s - s_0)$ appears.
+6. $s - s_0$ glides up into $s - s_0 = Kx$, while $c$ and $g$ glide down into $K := c/g$.
 
-**Rubric:** formulate · about 40 s
+**Say.** "Now turn the grind ratio into something the grinder understands. Gather each shot on its own side. The orange side is the test shot, but it could be any shot, so it's the same number every time. Call it $c$. So the grind size is $c$ times the flow size $x$, read off the scale and the timer. The gap between the burrs sets the grind size. But zero on the dial isn't $d = 0$. That's wherever the burrs touch, $s_0$. If the gap opens in step with the dial, $d = g\,(s - s_0)$. Put the two together: $s - s_0 = Kx$. Two unknowns, so two calibration shots."
+
+**Rubric:** formulate · about 60 s
 
 ## 9. Two calibration shots, one line
 
