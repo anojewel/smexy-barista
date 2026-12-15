@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 lecture_notes/
 private/
+
+# Raw shot videos, too big for git
+/videos/

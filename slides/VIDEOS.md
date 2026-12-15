@@ -1,72 +1,35 @@
-# Videos to film
+# Videos in the deck
 
-Four clips. Put them in `slides/videos/` with exactly these names. Each slot shows a dashed box with its file name until its file exists.
+Three clips, in `slides/videos/`, committed so that the GitHub Pages deck plays them too. Each one is cut from a raw file in `videos/` (not in git), trimmed to the part the slides use, with no audio and a low bitrate, about 17 MB in total.
 
-| File | Slide | What it shows | Plays at |
-|---|---|---|---|
-| `shot1.mp4` | 11, top left | Calibration shot 1, at dial $s_1$ | 4× |
-| `shot2.mp4` | 11, bottom left | Calibration shot 2, at dial $s_2$ | 4× |
-| `app.mp4` | 12, full screen | Screen recording of the app | 2× |
-| `shot3.mp4` | 13, left | Shot 3, at the dial the app gave | 4× |
+| File | From | Cut (seconds of the raw file) | Size | Shot |
+|---|---|---|---|---|
+| `cal10.mp4` | `calibrate_10point0_flow.MOV` | 11 to 71, 960×540 | 9 MB | Calibration, setting 10: 18.3 g in, 14.7 g out, 52 s |
+| `cal186.mp4` | `calibrate_18point6_flow.MOV` | 3.5 to 19.5, 1280×720 | 5 MB | Calibration, setting 18.6: 16.0 g in, 56.0 g out, 9 s |
+| `shot124.mp4` | `predict_12point4_flow.MOV` | 12 to 21.2, 1280×720 | 3 MB | Shot 3 at the app's setting, 12.4: 17.0 g in, 54 g out, 9 s |
 
-## How the slides play them
-
-- Each clip starts from the beginning when its slide opens and plays **once**. It doesn't loop, so it stops on its **last frame**. End each clip on the frame you want people to look at.
-- Sound is muted. Don't rely on audio.
-- Clips are sped up (4× or 2×), so film at normal speed. Something that takes the whole shot to happen on camera goes by four times faster on the slide.
-- The boxes are 16:9 and the video is cropped to fill them, so film in **landscape, 16:9**, and keep the important parts away from the edges.
-
-## 1. `shot1.mp4` and `shot2.mp4`: the two calibration shots
-
-The same shot twice, at two different grinder settings. The slide plots them as the two orange points.
-
-In frame, readable:
-- the **grinder dial** at the start (that's $s_1$ or $s_2$)
-- the **scale** under the cup, so the espresso out is visible
-- a **timer**, running from when you start the pump
-
-Write down for each shot: dial setting, coffee in (g), espresso out (g), time (s). These are what you type into the app, and they can replace the illustrative points on slide 11's graph.
-
-End on: the scale and timer once the shot has stopped.
-
-## 2. `app.mp4`: the app doing the rest
-
-A screen recording of the app (`app.py`) in a desktop browser window, in this order:
-
-1. **Your test shot:** coffee in, espresso out, time, and the grinder setting you used.
-2. **The shot you want:** out per gram of coffee, and time.
-3. **Where your burrs touch:** pick the option for the second shot and enter shot 2's dial, coffee in, espresso out and time.
-4. **Your answer:** let the suggested grinder setting appear.
-
-End on: the answer, held still for a moment.
-
-Tip: set the browser zoom so the text reads at full screen on the projector. It plays at 2×, so type at a calm pace.
-
-## 3. `shot3.mp4`: shot three, at the app's setting
-
-Same framing as the calibration shots: dial, scale and timer in view.
-
-In frame, readable:
-- the dial turned to the **setting the app gave**
-- the scale and timer through the whole shot
-
-Write down: espresso out (g) and time (s). They fill slide 13's card (target → actual), where the dashes are now; the target is what you asked the app for.
-
-End on: the final scale and timer reading.
-
-## Export
-
-Phone footage is large. Shrink each clip to H.264 with no audio track, so it loads fast and starts instantly:
+The cuts were made with a short Swift script using AVFoundation, since there's no ffmpeg on this Mac. With ffmpeg, the same cut is:
 
 ```
-ffmpeg -i input.mov -vf scale=1920:-2 -c:v libx264 -crf 26 -preset slow -an -movflags +faststart slides/videos/shot1.mp4
+ffmpeg -ss 11 -t 60 -i videos/calibrate_10point0_flow.MOV -vf scale=960:-2 -c:v libx264 -b:v 1.2M -an -movflags +faststart slides/videos/cal10.mp4
 ```
 
-Change the input and output names for each clip. 1920 wide is plenty for `app.mp4`, the largest box; the shot clips can use `scale=1280:-2`.
+## Where each clip plays
 
-## After filming
+Each clip's attributes in `index.html` control trimming and speed:
 
-- [ ] Four files in `slides/videos/` with the names above
-- [ ] Slide 13's card: replace the dashes with target and actual (espresso out, time)
-- [ ] Optional: replace slide 11's illustrative points with the real $s_1$, $s_2$ and their $x$
-- [ ] Play slides 11–13 in the browser and check each clip ends on the right frame
+- `data-start` is the second of the file where playback begins.
+- `data-end` is the second where it stops (optional).
+- `data-rate` is the speed-up.
+
+A clip stops on its last frame. Change these numbers to retime a clip without re-exporting it.
+
+| Slide | Clip | Start | End | Speed | Shown when |
+|---|---|---|---|---|---|
+| 1, cold open | `shot124` | 0.5 | end | 2× | full screen, on entering the slide |
+| 9, calibration | `cal10` and `cal186` | 0, 0 | end | 6×, both the same | side by side, on entering the slide |
+| 10, shot three | `shot124` | 0 | end | 4× | step 2, beside the plot |
+| 11, the clue | `cal186` and `shot124` | 5, 3.5 | 9.5, 8 | 2× | side by side, each freezing mid-stream |
+| 14, close | `shot124` | 8.9 | end | 1× | full screen, dimmed (effectively a still) |
+
+I picked the start times from frames sampled every 1.5 to 5 s, so they're approximate. On slide 9, both clips should start near their button press, so the same speed-up gives a fair comparison. Nudge `data-start` if one starts late.
