@@ -102,6 +102,10 @@
   svg text.n { font: 400 28px/1 var(--sans); fill: var(--muted); }
 
   .block { position: absolute; }
+  .bul { position: absolute; left: 200px; width: 1520px; padding-left: 48px; }
+  .bul::before { content: ""; position: absolute; left: 0; top: 24px; width: 16px; height: 16px; border-radius: 50%; background: var(--crema); }
+  .bul .t { font: 500 60px/1.1 var(--serif); color: var(--cream); }
+  .bul p { margin-top: 14px; }
   h1 { font: 500 150px/.92 var(--serif); letter-spacing: -.02em; }
   p { font: 400 36px/1.4 var(--sans); color: var(--muted); }
   em { font-style: normal; color: var(--cream); }
@@ -254,18 +258,6 @@
     <p class="block b d2" style="left:164px; top:640px; font-size:40px; color:var(--cream);">Juliano Dharmadji <span style="color:var(--muted)">&nbsp;·&nbsp; B12202031</span></p>
     <div class="block b d3" style="left:160px; top:740px;">
       <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener">github.com/anojewel/smexy-barista</a>
-    </div>
-  </section>
-
-  <!-- 1. Cold open: the miss -->
-  <section class="slide" data-scene="open" data-steps="2">
-    <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and what the miss tells me.</p></aside>
-    <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-clock="7.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
-    <div class="step" data-step="2">
-      <div class="card a" style="--d:.1s; left:1290px; top:90px; width:540px;">
-        <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
-        <div class="row"><span class="k">actual</span><span class="bad"><span class="tex">54\,\text{g}</span></span><span class="bad"><span class="tex">9\,\text{s}</span></span></div>
-      </div>
     </div>
   </section>
 
@@ -517,26 +509,27 @@
     </div>
   </section>
 
-  <!-- 14. Close -->
+  <!-- Why it might have missed: two bullets, one per tap, then the honest next step -->
+  <section class="slide" data-scene="why" data-steps="3">
+    <aside class="say"><p>Why did it miss? I think it might be two things. First, unsteadiness: the model assumes the flow is steady for the whole shot, but the fine shot dribbled stop-start. Second, I assumed the same packing at every grind, but a finer grind makes more fines, and they can fill the gaps.</p><p>Honestly, I need more research, and a better theoretical model.</p></aside>
+    <div class="block a" style="--d:.1s; left:200px; top:150px; font: 500 80px/1 var(--serif); color: var(--cream);">Why it might have missed</div>
+    <div class="step" data-step="1">
+      <div class="bul a" style="--d:.5s; top:340px;"><div class="t">Unsteady flow</div><p>The model assumes a steady <span class="tex">Q</span>. The setting-10 shot dribbled stop-start.</p></div>
+    </div>
+    <div class="step" data-step="2">
+      <div class="bul a" style="--d:.1s; top:540px;"><div class="t">Same packing at every grind</div><p>Assumed, not tested. A finer grind makes more fines, which can fill the gaps.</p></div>
+    </div>
+    <div class="step" data-step="3">
+      <div class="block a" style="--d:.1s; left:200px; top:790px; font: 400 44px/1.3 var(--sans); color: var(--water);">Next: more research, and a better theoretical model.</div>
+    </div>
+  </section>
+
+  <!-- Thank you -->
   <section class="slide" data-scene="end">
-    <aside class="say"><p>It missed, but it pointed the right way: 10 was too slow and 12.4 too fast, so the setting I want is in between.</p></aside>
-    <figure class="vid full" data-src="videos/shot124.mp4" data-start="8.9" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
-    <div class="dim"></div>
-    <!-- the dial, px = 360 + 100 (s - 8) -->
-    <svg class="ill" viewBox="0 0 1920 1080">
-      <g class="f" style="--d:.3s">
-        <path d="M360 540 L1560 540" stroke="rgba(243,233,220,.6)" stroke-width="3"/>
-        <g stroke="rgba(243,233,220,.6)" stroke-width="3">
-          <path d="M360 525 L360 555 M460 530 L460 550 M560 525 L560 555 M660 530 L660 550 M760 525 L760 555 M860 530 L860 550 M960 525 L960 555 M1060 530 L1060 550 M1160 525 L1160 555 M1260 530 L1260 550 M1360 525 L1360 555 M1460 530 L1460 550 M1560 525 L1560 555"/>
-        </g>
-        <g class="n" text-anchor="middle"><text class="n" x="360" y="600">8</text><text class="n" x="560" y="600">10</text><text class="n" x="760" y="600">12</text><text class="n" x="960" y="600">14</text><text class="n" x="1160" y="600">16</text><text class="n" x="1360" y="600">18</text><text class="n" x="1560" y="600">20</text></g>
-      </g>
-      <circle class="a" style="--d:.6s" cx="560" cy="540" r="14" fill="#d9a066"/>
-      <circle class="a" style="--d:.7s" cx="1420" cy="540" r="14" fill="#d9a066"/>
-      <circle class="a" style="--d:.9s" cx="800" cy="540" r="14" fill="#e5484d"/>
-      <rect class="growx" style="--d:1.6s" x="560" y="512" width="240" height="56" rx="28" fill="#bfe6ff" fill-opacity=".4"/>
-    </svg>
-    <div class="block b d3" style="left:0; right:0; bottom:60px; text-align:center;">
+    <aside class="say"><p>Thank you. Everything is in the repo.</p></aside>
+    <h1 class="block b d1" style="left:0; right:0; top:330px; text-align:center;">Thank you</h1>
+    <p class="block b d2" style="left:0; right:0; top:520px; text-align:center; font-size:40px; color:var(--cream);">Juliano Dharmadji <span style="color:var(--muted)">&nbsp;·&nbsp; B12202031</span></p>
+    <div class="block b d3" style="left:0; right:0; top:630px; text-align:center;">
       <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener">github.com/anojewel/smexy-barista</a>
     </div>
   </section>

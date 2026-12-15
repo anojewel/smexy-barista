@@ -6,25 +6,22 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, then eleven beats and a close. The ending is still open (see below). Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
+A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
 
 ## What changed
 
-The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 9 s, the same as the 18.6 calibration shot. That miss is now the spine of the talk:
+The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 9 s. The talk builds up to that shot without giving it away:
 
-1. It opens the talk (the hook).
-2. The derivation explains where 12.4 came from.
-3. The miss gets a physical explanation that reuses the talk's own pressure line: the machine's flow ceiling.
-4. That explanation becomes the limitations section, so the talk ends on critical discussion instead of a checkmark.
+1. The derivation explains where 12.4 came from.
+2. Shot 3 is the reveal, and it misses.
+3. Two possible reasons, given as possibilities rather than claims, then the honest next step: more research and a better theoretical model.
 
 ## How explainer videos are built, and what this script takes from them
 
 - **Show the expectation, then break it.** In Derek Muller's physics-education research, videos that state a misconception and then take it apart taught more than clear explanations alone. Here the audience gets to believe the straight line just like I did. Then shot 3 lands somewhere else.
-- **Every visual carries a piece of the math.** This is Grant Sanderson's rule, and the deck's own. The pressure line from the solver beat comes back to explain the miss. The $s$ against $x$ plot from calibration is where shot 3 lands.
-- **Open on the payoff.** Show the result in the first seconds, then explain how we got there.
+- **Every visual carries a piece of the math.** This is Grant Sanderson's rule, and the deck's own. The $s$ against $x$ plot from calibration is where shot 3 lands.
 - **One reveal per beat.** Each beat adds a single new thing to the screen.
 - **Works with the sound off.** The clips are muted and the scale is hard to read on camera, so measured numbers appear as cards next to the clips.
-- **Callback ending.** The last line answers the first beat.
 
 ## The three clips
 
@@ -45,19 +42,6 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 **Say.** "Hi, I'm Juliano. This project is about finding the right espresso grind with as few test shots as possible."
 
 **Rubric:** none, just the opening · about 10 s
-
-## 1. Cold open: the miss
-
-**Screen.** The scene starts black. The `predict_12point4` clip plays full screen at 4×, cut to start just before the stream. A card fades in at top right, with two rows:
-
-- **target:** 34 g in 30 s
-- **actual:** 54 g in 9 s
-
-The clip freezes on its last frame.
-
-**Say.** "My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and what the miss tells me."
-
-**Rubric:** hook. It also promises the interpret and limitations beats. · about 25 s
 
 ## 2. The problem
 
@@ -85,7 +69,7 @@ The clip freezes on its last frame.
 
 ## 5. Solver, then the exact line
 
-**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, one at a time from top to bottom, tracing $p(z)$. A straight dashed line, the exact solution, draws through them. A small gap readout settles to a tiny number. **Keep this line on screen as a ghost: it comes back in beat 12.**
+**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, one at a time from top to bottom, tracing $p(z)$. A straight dashed line, the exact solution, draws through them. A small gap readout settles to a tiny number. 
 
 **Say.** "Of course, I rushed into the solver: discretized it, solved for $p(z)$ with my FVM code. Silly me, the exact solution is a straight line, $u = -\frac{k\,\Delta p}{\mu H}$. At least the solver agrees with it, which checks the code."
 
@@ -147,18 +131,23 @@ A line draws through the two dots and extends down to the axis, where it marks $
 
 **Rubric:** verify, the honest kind · about 35 s
 
-## 14. Close
+## 11. Why it might have missed
 
-**Screen.** The last frame of the 12.4 clip, dimmed. Over it is the grinder dial as a ruler from 8 to 20. The two calibration settings, 10 and 18.6, show as dots, and 12.4 as a red dot. A blue band fills in from 10 to 12.4. The repo link sits at the bottom.
+**Screen.** The heading *Why it might have missed*. One bullet per tap:
 
-**Say.** "It missed, but it pointed the right way: 10 was too slow and 12.4 too fast, so the setting I want is in between."
+1. **Unsteady flow.** The model assumes a steady $Q$. The setting-10 shot dribbled stop-start.
+2. **Same packing at every grind.** Assumed, not tested. A finer grind makes more fines, which can fill the gaps.
 
-**Rubric:** interpret and limitations, as a takeaway · about 20 s
+On the third tap: "Next: more research, and a better theoretical model."
 
----
+**Say.** "Why did it miss? I think it might be two things. First, unsteadiness: the model assumes the flow is steady for the whole shot, but the fine shot dribbled stop-start. Second, I assumed the same packing at every grind, but a finer grind makes more fines, and they can fill the gaps. Honestly, I need more research, and a better theoretical model."
 
-## Open decisions
+**Rubric:** interpret and limitations · about 40 s
 
-- **Measure the ceiling.** The "most the machine can push" claim can be measured: take the portafilter out, run water for 30 s, and weigh it. That's the machine's maximum flow (baristas call it the water debit). If it comes out near 6 g/s, beat 12 goes from "consistent with" to measured. If you can't do it before the talk, beat 12 should say "I think" instead.
-- **A fourth shot (optional).** If you can pull one more shot between 10 and 12.4 before the talk, it could replace the "somewhere between" in beat 12 with a result.
-- **The app video.** Dropped. Beat 9 shows the line drawing to 12.4 and a badge saying the solver and the formula agree.
+## Thank you
+
+**Screen.** *Thank you*, then Juliano Dharmadji · B12202031, then the repo link.
+
+**Say.** "Thank you. Everything is in the repo."
+
+**Rubric:** none, just the close · about 5 s

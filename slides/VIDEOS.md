@@ -22,14 +22,13 @@ Each clip's attributes in `index.html` control trimming and speed:
 - `data-end` is the second where it stops (optional).
 - `data-rate` is the speed-up.
 
+- `data-clock` adds a shot clock to the clip's corner. Its value is the offset in seconds between the clip and the scale's own timer, so the chip shows the same time as the scale.
+
 A clip stops on its last frame. Change these numbers to retime a clip without re-exporting it.
 
-| Slide | Clip | Start | End | Speed | Shown when |
+| Slide | Clip | Start | Speed | Clock offset | Shown when |
 |---|---|---|---|---|---|
-| 1, cold open | `shot124` | 0.5 | end | 2× | full screen, on entering the slide |
-| 9, calibration | `cal10` and `cal186` | 0, 0 | end | 6×, both the same | side by side, on entering the slide |
-| 10, shot three | `shot124` | 0 | end | 4× | step 2, beside the plot |
-| 11, the clue | `cal186` and `shot124` | 5, 3.5 | 9.5, 8 | 2× | side by side, each freezing mid-stream |
-| 14, close | `shot124` | 8.9 | end | 1× | full screen, dimmed (effectively a still) |
+| 9, calibration | `cal10` and `cal186` | 0, 0 | 6×, both the same | 0.5, −2.4 | side by side, on entering the slide |
+| 10, shot three | `shot124` | 0 | 4× | 7.5 | step 2, beside the plot |
 
-I picked the start times from frames sampled every 1.5 to 5 s, so they're approximate. On slide 9, both clips should start near their button press, so the same speed-up gives a fair comparison. Nudge `data-start` if one starts late.
+The clock offsets were read off the scale's timer in each clip, so they're good to about half a second.
