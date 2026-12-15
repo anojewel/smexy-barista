@@ -1,13 +1,8 @@
-# 👾 imports: numpy, and the path to sexyefdy
-import sys
-from pathlib import Path
+# 👾 imports: numpy
 import numpy as np
 # 👾 end imports
 
-# 👾 solver: sexyefdy sits next to this repo, so put the folder that holds both on the path
-DEVELOPER = str(Path(__file__).resolve().parents[2])
-if DEVELOPER not in sys.path:
-    sys.path.insert(0, DEVELOPER)
+# 👾 solver: sexyefdy is installed with pip (see requirements.txt)
 from sexyefdy.src.geometry import RectangleSpace
 from sexyefdy.src.fields import InternalScalarField, BoundaryConditions, Dirichlet
 from sexyefdy.src.fvm import Diffusion, TransportEquation

@@ -1,6 +1,7 @@
-# The app and the notebook. The solver, sexyefdy, must be cloned next to this repo (see README).
 numpy>=2.0
 matplotlib>=3.8
 streamlit>=1.40
+# the solver, pinned to one commit so this repo always gets the version it was tested with
+sexyefdy @ git+https://github.com/anojewel/sexyefdy.git@35334e0
 # to run study/main_derivation.ipynb
 ipykernel
