@@ -350,24 +350,35 @@ class Prediction:
         return self.grind_ratio * d_ref
 
 
-# 👾 the dial: d ∝ s - s_0, a straight line from the zero s_0, higher numbers coarser
+# 👾 the dial: d ∝ |s - s_0|, a straight line from the zero s_0, higher numbers coarser unless inverted
 class Dial:
     # 👾 two shots closer than this in d can't place the zero: a slipped second on a usual shot moves d by a
     # couple of percent (d ∝ √Q), so a gap this small could be timing noise alone
     MIN_GRIND_GAP = 0.05
 
-    def __init__(self, zero):
+    # 👾 inverted: some grinders count the other way, higher numbers finer
+    def __init__(self, zero, inverted=False):
         """👾 A grinder dial where grain size grows in step with the distance from the zero.
 
-        d = a (s - s_0) for some slope a > 0, so a higher number grinds coarser.
+        d = a (s - s_0) for some slope a: a > 0 when a higher number grinds coarser, a < 0 when inverted.
+        Every formula here uses a ratio of two distances from s_0, so the sign of a cancels from them
+        and only the checks of which side of s_0 a setting is on depend on it.
 
         Args:
             zero (float): s_0, the setting where the line reaches d = 0 (the burrs touch).
+            inverted (bool): True if a higher number grinds finer.
         """
         self.zero = zero
+        self.inverted = inverted
+
+    # 👾 +1 if a higher number grinds coarser, -1 if inverted: the sign of the slope a
+    @property
+    def sign(self):
+        return -1 if self.inverted else 1
 
     @classmethod
-    def from_two_shots(cls, setting, other_setting, grind_ratio):
+    # 👾 inverted, as in __init__
+    def from_two_shots(cls, setting, other_setting, grind_ratio, inverted=False):
         """👾 The zero from two shots of the same bean at two settings.
 
         (s_b - s_0) / (s_a - s_0) = d_b / d_a =: g, so s_0 = (g s_a - s_b) / (g - 1).
@@ -376,6 +387,7 @@ class Dial:
             setting (float): s_a, the first shot's setting.
             other_setting (float): s_b, the second shot's setting.
             grind_ratio (float): g = d_b / d_a, from ``Experiment.grind_ratio_to``.
+            inverted (bool): True if a higher number grinds finer.
 
         Returns:
             Dial: The dial whose line passes through both shots.
@@ -389,19 +401,24 @@ class Dial:
         if abs(grind_ratio - 1) < cls.MIN_GRIND_GAP:
             raise ValueError("the two shots flowed too alike to tell the settings apart. "
                              "Pull the second shot a few steps further from the first.")
-        if (other_setting - setting) * (grind_ratio - 1) < 0:
-            raise ValueError("the shot at the higher number flowed as if it were ground finer. "
-                             "One of them may have channelled, or a weight or time is off.")
+        # 👾 the coarser setting is the higher number, or the lower one on an inverted dial
+        sign = -1 if inverted else 1
+        if sign * (other_setting - setting) * (grind_ratio - 1) < 0:
+            raise ValueError(f"the shot at the {'lower' if inverted else 'higher'} number flowed as if it were "
+                             f"ground finer. One of them may have channelled, or a weight or time is off. "
+                             f"If your grinder counts the other way, switch the toggle under your grinder setting.")
         # 👾 end checks
-        return cls((grind_ratio * setting - other_setting) / (grind_ratio - 1))
+        return cls((grind_ratio * setting - other_setting) / (grind_ratio - 1), inverted)
 
     def setting_for(self, setting, grind_ratio):
         """👾 The setting for a grind ``grind_ratio`` times the one at ``setting``: s = s_0 + (d / d_ref)(s_ref - s_0).
 
         Raises:
-            ValueError: If ``setting`` is not above the zero.
+            ValueError: If ``setting`` is not on the coarse side of the zero.
         """
-        if setting <= self.zero:
-            raise ValueError(f"your test setting has to be above where the burrs touch ({self.zero:g}), "
-                             f"since higher numbers grind coarser.")
+        # 👾 the coarse side of the zero: above it, or below it on an inverted dial
+        if self.sign * (setting - self.zero) <= 0:
+            side, numbers = ("below", "lower") if self.inverted else ("above", "higher")
+            raise ValueError(f"your test setting has to be {side} where the burrs touch ({self.zero:g}), "
+                             f"since {numbers} numbers grind coarser.")
         return self.zero + grind_ratio * (setting - self.zero)

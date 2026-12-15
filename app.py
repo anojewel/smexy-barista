@@ -59,6 +59,10 @@ with left:
                                help="How long the shot ran.")
     dial = st.text_input("Grinder setting you used (optional)", placeholder="e.g. 15",
                          help="Enter the number on your grinder to get a suggested new setting.")
+    # 👾 which way the dial counts: only the suggested setting depends on it
+    inverted = st.toggle("Higher numbers grind finer on my grinder",
+                         help="Most grinders grind coarser as the number goes up. Switch this on if yours "
+                              "goes the other way.")
     st.caption("It doesn't have to taste good: it only shows how this coffee flows at this grind.")
 
     st.subheader("2. The shot you want", anchor=False)
@@ -140,14 +144,17 @@ if zero_source == KNOW_ZERO:
     no_setting_why = ("Enter where your burrs touch as a number to get a suggested setting."
                       if zero is None else "Enter the grinder setting you used to get a suggested setting.")
     if zero is not None:
-        grinder = Dial(zero)
+        # 👾 inverted
+        grinder = Dial(zero, inverted)
 elif zero_source == SECOND_SHOT:
     second_shot = shot(*second)
     second_number = parse_setting(second[3])
     no_setting_why = "Enter the grinder setting for both test shots, as numbers, to find where your burrs touch."
     if dial_number is not None and second_number is not None:
         try:
-            grinder = Dial.from_two_shots(dial_number, second_number, reference.grind_ratio_to(second_shot))
+            # 👾 inverted
+            grinder = Dial.from_two_shots(dial_number, second_number, reference.grind_ratio_to(second_shot),
+                                          inverted)
         except ValueError as reason:
             no_setting_why = f"No suggested setting: {reason}"
     # 👾 answer from whichever shot is closer in grain size to the one you want: the shorter step to extrapolate
@@ -302,7 +309,9 @@ Darcy flow through the puck, solved with sexyefdy.
 $C$ all cancel from $d/d_\text{ref}$. The solver still runs on a stand-in 58 mm basket at 9 bar, which doesn't change the answer.
 
 **The suggested setting.** The dial turns a screw, so grain size grows in step with the distance from the
-setting $s_0$ where the burrs touch, not from the printed 0: $d \propto s - s_0$, with higher numbers coarser. Then
+setting $s_0$ where the burrs touch, not from the printed 0: $d \propto s - s_0$ when higher numbers grind coarser,
+and $d \propto s_0 - s$ when they grind finer. Both formulas below divide one distance from $s_0$ by another, so the
+sign cancels and they hold for either dial. Then
 
 $$\dfrac{s-s_0}{s_\text{ref}-s_0}=\dfrac{d}{d_\text{ref}} \implies s = s_0 + \dfrac{d}{d_\text{ref}}\,(s_\text{ref}-s_0).$$
 
@@ -314,7 +323,7 @@ $$\dfrac{s_b-s_0}{s_a-s_0}=g \implies s_0=\dfrac{g\,s_a-s_b}{g-1}.$$
 This $s_0$ is the zero of the line through your two shots, so it also soaks up what the line leaves out (fines
 don't grow with the gap): trust it near those two settings. With two shots the answer is measured from whichever is
 closer in grain size to the shot you want; the setting comes out the same from either. Two shots under 5% apart in
-$d$ could be timing noise alone, so they don't place a zero, and neither does a higher number that flowed finer.
+$d$ could be timing noise alone, so they don't place a zero, and neither does a coarser setting that flowed finer.
 
 **What each part calls** (all in `src/models.py`)
 
