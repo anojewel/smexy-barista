@@ -1,4 +1,4 @@
-"""👾 Dial in a new bean: a calculator for the grind that gives the shot you want, from one test shot.
+""" Dial in a new bean: a calculator for the grind that gives the shot you want, from one test shot.
 
 Run from the repo root:
     .venv/bin/streamlit run app.py
@@ -7,7 +7,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from src.models import PortaFilter, Bean, GrindSetting, Experiment, Recipe
+# 👾 Dial: the grinder's zero
+from src.models import PortaFilter, Bean, GrindSetting, Experiment, Recipe, Dial
 
 # multiply to convert into SI, divide to convert back
 mm = 1e-3
@@ -21,6 +22,19 @@ COFFEE = "#8b5a2b"
 # (A cancels in Darcy's ratio, and H / H_ref = m / m_ref at the same tamp), so fixed stand-ins do
 BASKET = PortaFilter(58 * mm)
 TAMP_PER_GRAM = 15 * mm / 18      # about 15 mm for 18 g in a 58 mm basket
+
+# 👾 the two ways to give the dial's zero
+KNOW_ZERO = "I know it"
+SECOND_SHOT = "Find it from a second test shot"
+
+
+# 👾 a dial number, or None for blank or anything that isn't a finite number ("inf" parses)
+def parse_setting(text):
+    try:
+        number = float(text.strip().replace(",", "."))
+    except ValueError:
+        return None
+    return number if np.isfinite(number) else None
 
 st.set_page_config(page_title="Dial in a new bean", page_icon="☕️", layout="wide")
 # anchor=False drops the "Link to heading" tab stop (same on every header below)
@@ -40,7 +54,8 @@ with left:
                                help="The ground coffee you put in.")
     ref_out = c2.number_input("Espresso out (g)", 5.0, 100.0, 40.0, 0.5, format="%.1f",
                               help="Weigh the cup. 1 g of espresso is about 1 ml.")
-    ref_time = c3.number_input("Time (s)", 5.0, 90.0, 24.0, 1.0, format="%.0f",
+    # 👾 tenths shown: format only changes the display, so "%.0f" showed 24.5 s as a whole number
+    ref_time = c3.number_input("Time (s)", 5.0, 90.0, 24.0, 1.0, format="%.1f",
                                help="How long the shot ran.")
     dial = st.text_input("Grinder setting you used (optional)", placeholder="e.g. 15",
                          help="Enter the number on your grinder to get a suggested new setting.")
@@ -51,18 +66,95 @@ with left:
     ratio = c1.number_input("Out per gram of coffee", 0.5, 5.0, 2.0, 0.1, format="%.1f",
                             help="2 means twice as much espresso as coffee, a common place to start. "
                                  "Higher is lighter, lower is stronger.")
-    time = c2.number_input("Time (s)", 5.0, 90.0, 30.0, 1.0, format="%.0f", key="target_time",
+    # 👾 tenths shown, like the test shot's time
+    time = c2.number_input("Time (s)", 5.0, 90.0, 30.0, 1.0, format="%.1f", key="target_time",
                            help="25 to 30 s is a common place to start.")
-    # 👾 the dose, moved up from the removed More settings: the one side feature kept
-    dose = c3.number_input("Coffee in (g)", 5.0, 30.0, ref_dose, 0.1, format="%.1f", key="target_dose",
-                           help="Starts at your test shot's dose. Change it to use more or less coffee.")
+    # 👾 the target dose follows the test dose until you change it. A keyed widget keeps its first value
+    # and ignores a new default, so the follow is done by hand in Session State, before the widget is drawn.
+    if st.session_state.get("target_dose") in (None, st.session_state.get("followed_dose")):
+        st.session_state.target_dose = ref_dose
+    st.session_state.followed_dose = ref_dose
+    dose = c3.number_input("Coffee in (g)", 5.0, 30.0, step=0.1, format="%.1f", key="target_dose",
+                           help="Follows your test shot's dose until you change it.")
+
+# 👾 the right column: the answer on top, the burrs-touch inputs under it (where the reasons were)
+with right:
+    st.subheader("Your answer", anchor=False)
+    answer_box = st.container()
+    # 👾 the dial's zero: typed in, or found from a second shot. Neither picked means no suggested setting.
+    zero_source = st.radio("Where your burrs touch (to suggest a grinder setting)",
+                           [KNOW_ZERO, SECOND_SHOT], index=None,
+                           help="Grain size grows with how far the dial is from where the burrs touch, "
+                                "not from the printed 0, so the app needs that point to suggest a number.")
+    zero_text = second = None
+    if zero_source == KNOW_ZERO:
+        zero_text = st.text_input("Burrs touch at", placeholder="e.g. 2",
+                                  help="With the grinder empty and running, turn finer slowly until you hear "
+                                       "the first faint chirp, then read the dial and back off at once. Never "
+                                       "grind beans there. If your grinder's 0 is that point, enter 0.")
+    elif zero_source == SECOND_SHOT:
+        # 👾 what to hold fixed and what to change: only the grind may differ, or C and the packing won't cancel
+        st.markdown(
+            "**Change only the grind.** Move the dial a few steps from your first shot, either way. Too close "
+            "and the two shots look alike; too far and the coffee packs differently.\n\n"
+            "**Keep the same:**\n"
+            "- the coffee: same bag, same roast\n"
+            "- the basket, the tamp and the way you prepare the puck\n"
+            "- the machine and its pressure\n\n"
+            "**Before you pull it:** after turning the dial, grind a little and throw it away. The first grounds out "
+            "are still from the old setting. Then weigh the cup and time the shot as before. The dose can "
+            "differ: the app accounts for it.")
+        c1, c2, c3 = st.columns(3)
+        # 👾 the second dose follows the first, like the target dose
+        if st.session_state.get("second_dose") in (None, st.session_state.get("second_followed")):
+            st.session_state.second_dose = ref_dose
+        st.session_state.second_followed = ref_dose
+        second_dose = c1.number_input("Coffee in (g)", 5.0, 30.0, step=0.1, format="%.1f", key="second_dose")
+        second_out = c2.number_input("Espresso out (g)", 5.0, 100.0, 40.0, 0.5, format="%.1f", key="second_out")
+        second_time = c3.number_input("Time (s)", 5.0, 90.0, 30.0, 1.0, format="%.1f", key="second_time")
+        second_dial = st.text_input("Grinder setting for this shot", placeholder="e.g. 12", key="second_dial")
+        second = (second_dose, second_out, second_time, second_dial)
 
 # ---------------------------------------------------------------- model
 # 👾 same pressure for both shots, so it cancels too; no names, no grain count
-reference = Experiment(ref_dose * g, BASKET, Bean(""), GrindSetting("", dial),
-                       tamp_height=TAMP_PER_GRAM * ref_dose, output=ref_out * g, flow_time=ref_time)
+def shot(shot_dose, shot_out, shot_time, shot_dial):
+    """A measured shot on the stand-in basket, tamped like every other shot here."""
+    return Experiment(shot_dose * g, BASKET, Bean(""), GrindSetting("", shot_dial),
+                      tamp_height=TAMP_PER_GRAM * shot_dose, output=shot_out * g, flow_time=shot_time)
+
+
+reference = shot(ref_dose, ref_out, ref_time, dial)
 recipe = Recipe(dose=dose * g, ratio=ratio, time=time)
-dose_changed = abs(dose / ref_dose - 1) > 0.005
+shot_name = "your test shot"
+
+# 👾 the dial's zero: None with the reason why not, until a source gives one
+dial_number = parse_setting(dial)
+grinder = None
+# 👾 None: the headline already asks for where the burrs touch
+no_setting_why = None
+if zero_source == KNOW_ZERO:
+    zero = parse_setting(zero_text)
+    no_setting_why = ("Enter where your burrs touch as a number to get a suggested setting."
+                      if zero is None else "Enter the grinder setting you used to get a suggested setting.")
+    if zero is not None:
+        grinder = Dial(zero)
+elif zero_source == SECOND_SHOT:
+    second_shot = shot(*second)
+    second_number = parse_setting(second[3])
+    no_setting_why = "Enter the grinder setting for both test shots, as numbers, to find where your burrs touch."
+    if dial_number is not None and second_number is not None:
+        try:
+            grinder = Dial.from_two_shots(dial_number, second_number, reference.grind_ratio_to(second_shot))
+        except ValueError as reason:
+            no_setting_why = f"No suggested setting: {reason}"
+    # 👾 answer from whichever shot is closer in grain size to the one you want: the shorter step to extrapolate
+    if (abs(np.log(recipe.predict(second_shot).grind_ratio))
+            < abs(np.log(recipe.predict(reference).grind_ratio))):
+        reference, (ref_dose, ref_out, ref_time, dial), dial_number = second_shot, second, second_number
+    shot_name = "your second test shot" if reference is second_shot else "your first test shot"
+if dial_number is None and grinder is not None:
+    grinder = None
+    no_setting_why = "Enter the grinder setting you used to get a suggested setting."
 
 
 def closed_form(r):
@@ -71,57 +163,59 @@ def closed_form(r):
 
 
 # ---------------------------------------------------------------- the answer, in the right column
-with right:
-    st.subheader("Your answer", anchor=False)
+# 👾 drawn into the box above the burrs-touch inputs
+with answer_box:
     prediction = recipe.predict(reference)
 
     change = prediction.grind_ratio - 1
-    now = f"setting {dial.strip()}" if dial.strip() else "your test shot"
-    target = f"aim for **{recipe.output / g:.0f} g** of espresso in **{time:g} s**."
-    # suggested setting: assume the dial number is proportional to grain size, s / s_ref = d / d_ref
-    try:
-        dial_number = float(dial.strip().replace(",", "."))
-    except ValueError:
-        dial_number = None
-    new_setting = (dial_number * prediction.grind_ratio
-                   if dial_number is not None and dial_number > 0 else None)
+    # 👾 with two shots, name which one the answer is measured from
+    now = (f"setting {dial.strip()}" + (f" ({shot_name})" if zero_source == SECOND_SHOT else "")
+           if dial.strip() else shot_name)
+    # 👾 tenths of a gram, like the table: whole grams rounded 2.5 g down to 2 g
+    target = f"aim for **{f'{recipe.output / g:.1f}'.removesuffix('.0')} g** of espresso in **{time:g} s**."
+    # 👾 suggested setting: s = s_0 + (d / d_ref)(s_ref - s_0), once the dial's zero s_0 is known
+    new_setting = None
+    if grinder is not None:
+        try:
+            new_setting = grinder.setting_for(dial_number, prediction.grind_ratio)
+        except ValueError as reason:
+            no_setting_why = f"No suggested setting: {reason}"
+    # 👾 as many decimals as it takes to differ from your setting (1 to 3): one decimal showed 1 -> 1.0
+    setting = ""
+    if new_setting is not None:
+        for decimals in (1, 2, 3):
+            if round(new_setting, decimals) != round(dial_number, decimals):
+                break
+        setting = f"{new_setting:.{decimals}f}"
     if abs(change) < 0.005:
         direction = None
         st.success(f"### Keep your grind\n{'At ' + now + ': ' + target if dial.strip() else target.capitalize()}")
     else:
         direction = "coarser" if change > 0 else "finer"
-        headline = f"Grind {direction}" + (f": try setting {new_setting:.1f}" if new_setting is not None else "")
-        st.success(f"### {headline}\nAbout {abs(change) * 100:.0f}% {direction} than {now}. Then {target}")
+        # 👾 no numbers until the burrs-touch point is known: the percentage and the setting both wait for it
         if new_setting is not None:
-            st.markdown(f"**Assumes** the number on your grinder grows in step with grain size: twice the number, "
-                        f"twice the size, so {abs(change) * 100:.0f}% {direction} takes "
-                        f"{dial_number:g} to {new_setting:.1f}. Many grinders don't work like that, so treat it as "
-                        f"a first try.")
-
-    # why: one line for each thing that moves the grind (d² ∝ Q H)
-    reasons = []
-    flow_change = recipe.flow_rate / reference.flow_rate - 1
-    if abs(flow_change) > 0.005:
-        reasons.append(
-            "Your test shot ran **faster** (more espresso each second) than the shot you want. "
-            "A finer grind leaves smaller gaps between the grains, so the water flows through more slowly."
-            if flow_change < 0 else
-            "Your test shot ran **slower** (less espresso each second) than the shot you want. "
-            "A coarser grind leaves bigger gaps between the grains, so the water flows through faster.")
-    if dose_changed:
-        reasons.append(
-            "You're using more coffee, so the puck is taller and holds the water back: that needs a coarser grind."
-            if dose > ref_dose else
-            "You're using less coffee, so the puck is shorter and lets the water through: that needs a finer grind.")
-    if reasons:
-        st.markdown("**Why:**\n" + "\n".join(f"- {reason}" for reason in reasons))
-
-    if direction:
-        first = (f"Set your grinder to about {new_setting:.1f} and pull a shot."
-                 if new_setting is not None else
-                 f"Turn toward {direction} in small steps and pull a shot.")
-        st.markdown(f"**How to dial it in:** {first} If it's still off, enter that shot as your test shot "
-                    f"and go again: each round starts closer, so it lands closer.")
+            st.success(f"### Grind {direction}: try setting {setting}\n"
+                       f"About {abs(change) * 100:.0f}% {direction} than {now}. Then {target}")
+        else:
+            st.success(f"### Grind {direction}\nTo say how much {direction}, as a percentage and a grinder "
+                       f"setting, the app needs where your burrs touch: enter it below.")
+        # 👾 a big change leans hardest on same bean, same packing: say so here, not only in the expander
+        if not 1 / 1.5 <= prediction.grind_ratio <= 1.5:
+            st.warning("**A big change, so treat it as a direction, not a setting.** The answer assumes the coffee "
+                       "packs the same way at both grinds. A grind this far from your test shot makes a different "
+                       "mix of fines, and a test shot this far off may have channelled. Pull a shot closer to what "
+                       "you want and enter it as your test shot.")
+        # 👾 the zero in words: the grain size counts from where the burrs touch, not from the printed 0
+        if new_setting is not None:
+            found = (f"Your two test shots put this grinder's zero, where the grain size would shrink to nothing, "
+                     f"at about **{grinder.zero:.1f}**"
+                     if zero_source == SECOND_SHOT else f"Your burrs touch at **{grinder.zero:g}**")
+            st.markdown(f"**How the setting is found.** {found}, and grain size grows in step with the distance "
+                        f"from there: twice the distance, twice the size. So {abs(change) * 100:.0f}% {direction} "
+                        f"takes {dial_number:g} to {setting}. Treat it as a first try.")
+        # 👾 no zero, or one that can't be used: the size answer stands, say what the setting needs
+        elif no_setting_why:
+            st.caption(no_setting_why)
 
 solver_time = prediction.bed.solve(recipe.pressure).time_to(recipe.output)
 
@@ -137,20 +231,21 @@ with tab_curve:
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.plot(ratio_line, closed_form(ratio_line), "-", color=COFFEE, lw=2, label=f"prediction, {time:g} s shot")
     ax.plot([ratio], [prediction.grind_ratio], "*", color="tab:red", ms=15, label="the shot you want", zorder=3)
-    ax.axhline(1, color="grey", lw=0.8, ls=":", label="your test grind")
+    # 👾 named after the shot the answer is measured from
+    ax.axhline(1, color="grey", lw=0.8, ls=":", label=shot_name.replace("shot", "grind"))
     ax.set_xlabel("espresso out per gram of coffee")
-    ax.set_ylabel("grind size, relative to your test shot\n(above 1 is coarser)")
+    ax.set_ylabel(f"grind size, relative to {shot_name}\n(above 1 is coarser)")
     ax.legend()
     curve_words = (f"How coarse to grind for each ratio, for a {time:g} s shot with {dose:g} g of coffee. "
                    f"A higher ratio needs a coarser grind, since more espresso has to come through in the same time. "
-                   f"At {ratio:g} the grind is {prediction.grind_ratio:.2f} times your test grind.")
+                   f"At {ratio:g} the grind is {prediction.grind_ratio:.2f} times {shot_name.replace('shot', 'grind')}.")
     # alt text; 800 px wide, so the chart text comes out near the page's text size
     st.pyplot(fig, alt=curve_words, width=800)
     plt.close(fig)
     st.markdown(curve_words)
     with st.expander("Show as a table"):
         st.dataframe({"Espresso out per gram": np.round(ratio_points, 2),
-                      "Grind relative to your test shot": np.round(solver_points, 3)}, hide_index=True)
+                      f"Grind relative to {shot_name}": np.round(solver_points, 3)}, hide_index=True)
 
 with tab_details:
     # 👾 table and chart side by side, the two text checks below them
@@ -158,7 +253,7 @@ with tab_details:
     # 👾 only rows that don't depend on the stand-in basket and puck height
     table_col.markdown(
         rf"""
-| | Test shot | Shot you want |
+| | {shot_name.removeprefix("your ").capitalize()} | Shot you want |
 |---|---|---|
 | Coffee in | {ref_dose:g} g | {dose:g} g |
 | Espresso out | {ref_out:g} g (1:{reference.ratio:.2f}) | {recipe.output / g:.1f} g (1:{ratio:g}) |
@@ -203,9 +298,20 @@ Darcy flow through the puck, solved with sexyefdy.
 **Why it asks so little.** The basket size, the puck height, the pump pressure, the water's viscosity and the bean's
 $C$ all cancel from $d/d_\text{ref}$. The solver still runs on a stand-in 58 mm basket at 9 bar, which doesn't change the answer.
 
-**The suggested setting** assumes the dial number $s$ is proportional to grain size, so
-$\dfrac{s}{s_\text{ref}}=\dfrac{d}{d_\text{ref}}$. Grinders don't all map dial steps to sizes that way (many have an
-offset, or steps that aren't even), so the size ratio is the solid answer and the setting is a first try.
+**The suggested setting.** The dial turns a screw, so grain size grows in step with the distance from the
+setting $s_0$ where the burrs touch, not from the printed 0: $d \propto s - s_0$, with higher numbers coarser. Then
+
+$$\dfrac{s-s_0}{s_\text{ref}-s_0}=\dfrac{d}{d_\text{ref}} \implies s = s_0 + \dfrac{d}{d_\text{ref}}\,(s_\text{ref}-s_0).$$
+
+One test shot is one point, and a line through one point can have its zero anywhere, so $s_0$ has to come from
+outside: typed in, or from a second test shot. Two shots $a$ and $b$ give $g := d_b/d_a$ from their flows, so
+
+$$\dfrac{s_b-s_0}{s_a-s_0}=g \implies s_0=\dfrac{g\,s_a-s_b}{g-1}.$$
+
+This $s_0$ is the zero of the line through your two shots, so it also soaks up what the line leaves out (fines
+don't grow with the gap): trust it near those two settings. With two shots the answer is measured from whichever is
+closer in grain size to the shot you want; the setting comes out the same from either. Two shots under 5% apart in
+$d$ could be timing noise alone, so they don't place a zero, and neither does a higher number that flowed finer.
 
 **What each part calls** (all in `src/models.py`)
 
@@ -215,6 +321,8 @@ offset, or steps that aren't even), so the size ratio is the solid answer and th
 | Calibrate $k_0$ to the shot | `Experiment.calibrate()` → `Bed.with_flow_rate()` → `Bed.solve()` (sexyefdy) |
 | Shot you want | `Recipe(dose, ratio, time)` |
 | New grind | `Recipe.predict(reference)` → `Prediction.grind_ratio`, `.bed` |
+| Two shots | `Experiment.grind_ratio_to(other)` → $g$, then `Dial.from_two_shots(s_a, s_b, g)` |
+| Setting | `Dial(zero).setting_for(s_ref, grind_ratio)` |
 | Time check | `prediction.bed.solve(pressure).time_to(output)` → `Flow.time_to()` |
 
 **Assumptions.** Same bean and tamp (same packing and bulk density), the same pressure, the shot taken as steady, a puck
