@@ -135,6 +135,10 @@
   .vid.full { border-radius: 0; }
   .vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .vid .tag { position: absolute; left: 18px; top: 16px; padding: 8px 14px; border-radius: 10px; background: rgba(13,10,8,.7); font: 500 30px/1 var(--sans); color: var(--crema); }
+  /* the shot's own clock: seconds since the pump started, synced to the scale's timer in the clip, and the speed-up */
+  .vid .clock { position: absolute; right: 18px; bottom: 16px; padding: 10px 16px; border-radius: 10px; background: rgba(13,10,8,.78); font: 500 40px/1 var(--mono); color: var(--cream); font-variant-numeric: tabular-nums; }
+  .vid .clock small { font: 500 24px/1 var(--mono); color: var(--muted); margin-left: 4px; }
+  .vid .clock b { font: 600 26px/1 var(--sans); color: var(--crema); margin-left: 14px; }
   .vid.missing { background: rgba(243,233,220,.04); border: 2px dashed rgba(243,233,220,.22); }
   .vid.missing video { display: none; }
   .vid.missing::after { content: attr(data-src); position: absolute; inset: 0; display: grid; place-items: center; font: 400 24px/1 var(--mono); color: rgba(243,233,220,.4); }
@@ -257,7 +261,7 @@
   <!-- 1. Cold open: the miss -->
   <section class="slide" data-scene="open" data-steps="2">
     <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong.</p></aside>
-    <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
+    <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-clock="7.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
     <div class="step" data-step="2">
       <div class="card a" style="--d:.1s; left:1290px; top:90px; width:540px;">
         <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
@@ -463,8 +467,8 @@
     <aside class="say"><p>Two shots, one coarse, one fine. Same speed on both clips: the fine one is still dripping long after the coarse one is done. Each becomes a point. The line through them hits zero where the burrs touch, and the target sits at 12.4. The app's solver and the closed form agree.</p></aside>
     <div data-until="2">
       <!-- both at the same speed, each started near its button press, so the comparison is fair -->
-      <figure class="vid" data-src="videos/cal10.mp4" data-start="0" data-rate="6" style="left:100px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 10</span></span></figure>
-      <figure class="vid" data-src="videos/cal186.mp4" data-start="0" data-rate="6" style="left:980px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
+      <figure class="vid" data-src="videos/cal10.mp4" data-start="0" data-clock="0.5" data-rate="6" style="left:100px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 10</span></span></figure>
+      <figure class="vid" data-src="videos/cal186.mp4" data-start="0" data-clock="-2.4" data-rate="6" style="left:980px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
       <div class="lab f c" style="--d:.8s; left:520px; top:665px; font-size:38px;"><span class="tex">18.3\,\text{g} \to 14.7\,\text{g},\quad 52\,\text{s}</span></div>
       <div class="lab f c" style="--d:1s; left:1400px; top:665px; font-size:38px;"><span class="tex">16.0\,\text{g} \to 56.0\,\text{g},\quad 9\,\text{s}</span></div>
     </div>
@@ -502,7 +506,7 @@
       <circle class="pulse" cx="1207" cy="575" r="22" fill="none" stroke="#bfe6ff" stroke-width="4"/>
     </svg>
     <div class="step" data-step="2">
-      <figure class="vid a" style="--d:0s; left:100px; top:200px; width:720px; height:405px;" data-src="videos/shot124.mp4" data-start="0" data-rate="4"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
+      <figure class="vid a" style="--d:0s; left:100px; top:200px; width:720px; height:405px;" data-src="videos/shot124.mp4" data-start="0" data-clock="7.5" data-rate="4"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
       <svg class="ill" viewBox="0 0 1920 1080">
         <circle class="fly" style="--d:2.4s; --fx:-1147px; --fy:-171px" cx="1607" cy="573" r="14" fill="#e5484d"/>
         <path class="f" style="--d:3.3s" d="M1232 575 L1580 573" stroke="#e5484d" stroke-width="3" stroke-dasharray="10 8" fill="none" marker-end="url(#headR)"/>
@@ -518,8 +522,8 @@
   <section class="slide" data-scene="clue" data-steps="2">
     <aside class="say"><p>Here's the clue. Different settings, different doses, but the same flow rate, to within a few percent. And both streams shook. If the puck were setting the flow, a finer setting would have slowed it down. It didn't. Something else was setting the flow.</p></aside>
     <!-- each clip stops mid-stream -->
-    <figure class="vid b d1" data-src="videos/cal186.mp4" data-start="5" data-end="9.5" data-rate="2" style="left:100px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
-    <figure class="vid b d2" data-src="videos/shot124.mp4" data-start="3.5" data-end="8" data-rate="2" style="left:980px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
+    <figure class="vid b d1" data-src="videos/cal186.mp4" data-start="5" data-clock="-2.4" data-end="9.5" data-rate="2" style="left:100px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
+    <figure class="vid b d2" data-src="videos/shot124.mp4" data-start="3.5" data-clock="7.5" data-end="8" data-rate="2" style="left:980px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
     <!-- out over time, g/s, at 110 px per g/s -->
     <div class="step" data-step="2">
       <svg class="ill" viewBox="0 0 1920 1080">
@@ -957,6 +961,11 @@
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     v.addEventListener('error', () => f.classList.add('missing'));
     v.addEventListener('timeupdate', () => { const e = +f.dataset.end; if (e && v.currentTime >= e) v.pause(); });
+    if (f.dataset.clock) {
+      const c = document.createElement('span'); c.className = 'clock';
+      c.innerHTML = `<span>0.0</span><small>s</small><b>×${f.dataset.rate || 1}</b>`;
+      f.appendChild(c); f._clock = c.firstChild;
+    }
     v.src = f.dataset.src;
   });
   function startVideo(v) {
@@ -1110,6 +1119,12 @@
     bedLabs.forEach((l, b) => {
       const [lx, ly] = toStage(BED_X[b], BED_BOT);
       Object.assign(l.style, { left: lx + 'px', top: (ly + 22) + 'px', opacity: cur.labels * cur.world });
+    });
+
+    // shot clocks on the clips of this slide
+    slides[idx].querySelectorAll('.vid[data-clock]').forEach(f => {
+      const v = f.querySelector('video');
+      f._clock.textContent = Math.max(0, v.currentTime + +f.dataset.clock).toFixed(1);
     });
 
     // two calibration shots too close together: shot 2 jitters a little, so the line through
