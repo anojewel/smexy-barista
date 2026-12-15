@@ -9,9 +9,11 @@
   :root {
     --bg: #0d0a08;
     --cream: #f3e9dc;
-    --muted: #b8a898;
+    --muted: #cbbdae;
     --crema: #d9a066;
     --water: #bfe6ff;
+    --cancel: #e0785a;
+    --line: rgba(243,233,220,.14);
     --serif: ui-serif, "Iowan Old Style", "Palatino", Georgia, serif;
     --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -30,14 +32,14 @@
     background: radial-gradient(ellipse 70% 80% at 40% 45%, #2b1e15 0%, #15100c 55%, var(--bg) 100%);
     overflow: hidden;
   }
-  #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  #world { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 
-  /* Slides: text layers over the 3D scene */
-  .slide { position: absolute; inset: 0; pointer-events: none; }
-  .slide.on { pointer-events: auto; }
+  /* Slides: text and drawings over the shared scene */
+  .slide { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .slide.on { pointer-events: auto; opacity: 1; visibility: visible; transition: none; }
   .b {
     opacity: 0; transform: translateY(18px);
-    /* exit: fade only, all at once; slide back down only after it's invisible */
+    /* exit: fade only, all at once */
     transition: opacity .25s ease, transform 0s linear .25s;
   }
   .slide.on .b {
@@ -45,6 +47,36 @@
     transition: opacity .7s var(--out) var(--d, .35s), transform .8s var(--out) var(--d, .35s);
   }
   .d1 { --d: .35s; } .d2 { --d: .47s; } .d3 { --d: .56s; } .d4 { --d: .62s; }
+
+  /* Drawing parts play a timeline once their slide is on */
+  .a, .f { opacity: 0; }
+  .slide.on .a { animation: rise .7s var(--out) var(--d, .6s) both; }
+  .slide.on .f { animation: fade .6s ease var(--d, .6s) both; }
+  .slide.on .gone { animation: gone .4s ease var(--d, 1s) both; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .slide.on .draw { animation: draw var(--t, 1s) ease-in-out var(--d, .6s) forwards; }
+  svg .a, svg .rotcol, svg .grow, svg .close { transform-box: fill-box; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes gone { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* the puck column turns into the rod */
+  .rotcol { transform-origin: center; }
+  .slide.on .rotcol { animation: turn 1.1s cubic-bezier(.65,0,.35,1) 1.1s both; }
+  @keyframes turn { to { transform: rotate(-90deg); } }
+  /* pucks fill up from the bottom */
+  .grow { transform-origin: bottom; transform: scaleY(0); }
+  .slide.on .grow { animation: grow .9s var(--out) var(--d, .7s) both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  /* the burrs close until they touch */
+  .slide.on .close { animation: shut 1.3s cubic-bezier(.65,0,.35,1) 1.3s both; }
+  @keyframes shut { to { transform: translateY(80px); } }
+
+  .ill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .lab { position: absolute; font: 400 32px/1.2 var(--sans); color: var(--cream); white-space: nowrap; }
+  .lab.m { color: var(--muted); font-size: 28px; }
+  .lab.o, .o { color: var(--crema); }
 
   .block { position: absolute; }
   .eyebrow { font: 600 26px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--crema); margin-bottom: 28px; }
@@ -55,7 +87,7 @@
   em { font-style: normal; color: var(--cream); }
   .small { font-size: 28px; }
 
-  .repo {
+  .repo { white-space: nowrap;
     display: inline-flex; align-items: center; gap: 18px;
     padding: 22px 30px; border: 1.5px solid rgba(243,233,220,.28); border-radius: 18px;
     color: var(--cream); text-decoration: none; font: 500 32px/1 var(--mono);
@@ -65,36 +97,67 @@
   .repo:hover { border-color: var(--crema); background: rgba(217,160,102,.08); }
   .repo span { font: 600 22px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--crema); }
 
-  .measures { list-style: none; padding: 0; margin-top: 8px; }
-  .measures li { font: 400 36px/1.3 var(--sans); color: var(--muted); padding: 14px 0; border-top: 1px solid rgba(243,233,220,.12); display: flex; justify-content: space-between; gap: 40px; }
-  .measures li:last-child { border-bottom: 1px solid rgba(243,233,220,.12); }
-  .measures .tex { color: var(--cream); }
+  /* Test shot vs next shot */
+  .shots { display: grid; grid-template-columns: 280px 200px 200px; margin-top: 10px; font: 400 34px/1 var(--sans); }
+  .shots > div { padding: 18px 0; border-top: 1px solid var(--line); color: var(--muted); }
+  .shots .h { border-top: 0; font: 600 22px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; padding-bottom: 14px; }
+  .shots .h.o, .shots .v.o { color: var(--crema); }
+  .shots .v { color: var(--cream); }
+  .shots .ask { font-weight: 600; }
 
+  .legend { margin-top: 26px; font: 400 28px/1 var(--sans); color: var(--muted); }
+  .legend b { font-weight: 500; color: var(--crema); }
   .formula { color: var(--cream); }
-  .formula .katex { font-size: 1.15em; }
-  .formula.big .katex { font-size: 2.6em; }
 
-  /* HUD: decorations tied to the 3D scene, faded by script */
+  /* Cancelling terms: a strike draws across each, in order */
+  .cx { position: relative; display: inline-block; }
+  .cx::after {
+    content: ""; position: absolute; left: -14%; right: -14%; top: 50%; height: .08em;
+    background: var(--cancel); border-radius: 1em; transform: scaleX(0) rotate(-16deg); transform-origin: left center;
+  }
+  .slide.on .cx::after { animation: strike .35s ease-out both; }
+  .slide.on .c1::after { animation-delay: 1.2s; } .slide.on .c2::after { animation-delay: 1.9s; }
+  .slide.on .c3::after { animation-delay: 2.6s; } .slide.on .c4::after { animation-delay: 3.3s; }
+  .slide.on .c5::after { animation-delay: 4.0s; }
+  @keyframes strike { from { transform: scaleX(0) rotate(-16deg); } to { transform: scaleX(1) rotate(-16deg); } }
+  .why { list-style: none; padding: 0; font: 400 30px/1 var(--sans); color: var(--muted); }
+  .why li { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 80px 1fr; align-items: baseline; }
+  .why li .tex { color: var(--cancel); }
+
+  /* Video slots: show the file a clip goes in until it exists */
+  .vid { position: absolute; border-radius: 14px; overflow: hidden; background: #000; }
+  .vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vid .tag { position: absolute; left: 18px; top: 16px; padding: 8px 14px; border-radius: 10px; background: rgba(13,10,8,.7); font: 500 24px/1 var(--sans); color: var(--crema); }
+  .vid.missing { background: rgba(243,233,220,.04); border: 2px dashed rgba(243,233,220,.22); }
+  .vid.missing video { display: none; }
+  .vid.missing::after { content: attr(data-src); position: absolute; inset: 0; display: grid; place-items: center; font: 400 24px/1 var(--mono); color: rgba(243,233,220,.4); }
+
+  .card { position: absolute; padding: 34px 38px; border-radius: 18px; background: rgba(243,233,220,.05); border: 1px solid var(--line); }
+  .card .row { display: grid; grid-template-columns: 1fr auto auto; gap: 36px; white-space: nowrap; padding: 16px 0; border-top: 1px solid var(--line); font: 400 30px/1 var(--sans); color: var(--muted); }
+  .card .row.h { border-top: 0; font: 600 20px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+  .card .row span:not(:first-child) { text-align: right; color: var(--cream); font-variant-numeric: tabular-nums; }
+
+  /* HUD tied to the shared scene, faded by script */
   .hud { position: absolute; opacity: 0; pointer-events: none; }
-  #watch { left: 160px; top: 650px; width: 260px; height: 260px; }
+  #watch { left: 150px; top: 700px; width: 240px; height: 240px; }
   #watch svg { width: 100%; height: 100%; }
   #watch .track { fill: none; stroke: rgba(243,233,220,.14); stroke-width: 6; }
   #watch .prog { fill: none; stroke: var(--crema); stroke-width: 6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 100px 100px; }
-  #watch .readout { position: absolute; inset: 0; display: grid; place-items: center; font: 500 62px/1 var(--mono); font-variant-numeric: tabular-nums; }
-  #watch .readout small { font-size: 28px; color: var(--muted); margin-left: 4px; }
+  #watch .readout { position: absolute; inset: 0; display: grid; place-items: center; font: 500 58px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  #watch .readout small { font-size: 26px; color: var(--muted); margin-left: 4px; }
 
   #bracket { width: 1px; border-left: 2px solid rgba(243,233,220,.6); }
   #bracket::before, #bracket::after { content: ""; position: absolute; left: -2px; width: 18px; border-top: 2px solid rgba(243,233,220,.6); }
   #bracket::before { top: 0; } #bracket::after { bottom: 0; }
-  #bracket .lab { position: absolute; right: 22px; white-space: nowrap; font-size: 32px; color: var(--cream); transform: translateY(-50%); }
+  #bracket .lab { right: 22px; font-size: 32px; transform: translateY(-50%); }
   #bracket .top { top: 0; } #bracket .bot { top: 100%; color: var(--muted); }
   #bracket .arrow { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); font: 400 40px/1 var(--sans); color: var(--water); }
 
   .bedlab { position: absolute; transform: translate(-50%, 0); font: 500 34px/1 var(--sans); color: var(--cream); white-space: nowrap; text-align: center; }
   .bedlab small { display: block; margin-top: 10px; font: 400 24px/1 var(--sans); color: var(--muted); }
 
-  #progress { position: absolute; right: 70px; bottom: 56px; display: flex; gap: 10px; }
-  #progress i { width: 26px; height: 4px; border-radius: 2px; background: rgba(243,233,220,.18); transition: background .4s ease; }
+  #progress { position: absolute; right: 70px; bottom: 50px; display: flex; gap: 8px; }
+  #progress i { width: 20px; height: 4px; border-radius: 2px; background: rgba(243,233,220,.18); transition: background .4s ease; }
   #progress i.on { background: var(--crema); }
 
   @media (prefers-reduced-motion: reduce) {
@@ -104,82 +167,281 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="gl"></canvas>
+  <canvas id="world"></canvas>
 
-  <!-- 1. Title: portafilter + cup left, title right -->
+  <!-- shared drawing parts, kept outside the slides so hidden slides can still use them -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="cupS">
+        <ellipse cx="0" cy="150" rx="118" ry="14" fill="#d9cdbd"/>
+        <ellipse cx="0" cy="145" rx="118" ry="12" fill="#efe6da"/>
+        <path d="M74 52 a34 40 0 1 1 0 64" fill="none" stroke="#d9cdbd" stroke-width="13"/>
+        <path d="M-84 30 L84 30 L60 132 Q56 142 46 142 L-46 142 Q-56 142 -60 132 Z" fill="#efe6da"/>
+        <path d="M40 30 L84 30 L60 132 Q56 142 46 142 L30 142 Z" fill="#d6c9b8"/>
+        <ellipse cx="0" cy="30" rx="84" ry="15" fill="#bfb09d"/>
+        <ellipse cx="0" cy="34" rx="66" ry="10" fill="#9a5c2e"/>
+      </g>
+      <pattern id="grainsP" width="26" height="24" patternUnits="userSpaceOnUse">
+        <rect width="26" height="24" fill="#1d140f"/>
+        <circle cx="6" cy="6" r="6" fill="#6a452b"/><circle cx="19" cy="9" r="6.5" fill="#7b5434"/>
+        <circle cx="11" cy="19" r="6" fill="#5b3a22"/><circle cx="24" cy="21" r="5" fill="#67432a"/>
+      </pattern>
+      <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="16" height="16" fill="#2a1f19"/><rect width="5" height="16" fill="#4a3a30"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- 1. Title -->
   <section class="slide" data-scene="title">
-    <div class="block" style="right:140px; top:190px; width:860px;">
+    <div class="block" style="left:920px; top:190px; width:860px;">
       <div class="eyebrow b d1">CFD final project</div>
       <h1 class="b d1">Grind Size<br>Finder</h1>
       <p class="b d2" style="margin-top:40px; max-width:720px;">One test shot tells you how much finer or coarser to grind.</p>
     </div>
-    <div class="block b d3" style="right:140px; bottom:150px;">
+    <div class="block b d3" style="left:920px; bottom:150px;">
       <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener"><span>Check the repo</span>github.com/anojewel/smexy-barista</a>
     </div>
   </section>
 
-  <!-- 2. The problem -->
-  <section class="slide" data-scene="problem">
-    <div class="block" style="left:140px; top:150px; width:800px;">
+  <!-- 2. Trial and error -->
+  <section class="slide" data-scene="trial">
+    <div class="block" style="left:140px; top:120px; width:1300px;">
       <h2 class="b d1">Dialing in is trial and error</h2>
-      <p class="b d2">New dose, new ratio, new time: guess a grind, pull a shot, taste, repeat. Every miss is a wasted shot.</p>
+      <p class="b d2">Finding the grind setting usually takes a lot of shots. I want the right grind with as little trial as possible.</p>
+    </div>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <g font-family="-apple-system,Helvetica,sans-serif" font-size="34" text-anchor="middle">
+        <g transform="translate(300,560)"><g class="a" style="--d:.5s"><use href="#cupS"/><text y="-40" font-family="ui-monospace,Menlo,monospace" font-size="38" fill="#cbbdae">dial 8</text><text y="230" fill="#e0785a">✗ bitter</text></g></g>
+        <g transform="translate(630,560)"><g class="a" style="--d:.95s"><use href="#cupS"/><text y="-40" font-family="ui-monospace,Menlo,monospace" font-size="38" fill="#cbbdae">dial 14</text><text y="230" fill="#e0785a">✗ sour</text></g></g>
+        <g transform="translate(960,560)"><g class="a" style="--d:1.3s"><use href="#cupS"/><text y="-40" font-family="ui-monospace,Menlo,monospace" font-size="38" fill="#cbbdae">dial 10</text><text y="230" fill="#e0785a">✗ bitter</text></g></g>
+        <g transform="translate(1290,560)"><g class="a" style="--d:1.55s"><use href="#cupS"/><text y="-40" font-family="ui-monospace,Menlo,monospace" font-size="38" fill="#cbbdae">dial 13</text><text y="230" fill="#e0785a">✗ sour</text></g></g>
+        <g transform="translate(1620,560)"><g class="a" style="--d:1.75s"><use href="#cupS"/><text y="-40" font-family="ui-monospace,Menlo,monospace" font-size="38" fill="#cbbdae">dial 11.5</text><text y="230" fill="#d9a066">✓ finally</text></g></g>
+      </g>
+    </svg>
+  </section>
+
+  <!-- 3. The problem: one test shot -->
+  <section class="slide" data-scene="problem">
+    <div class="block" style="left:140px; top:120px; width:760px;">
+      <h2 class="b d1">The problem</h2>
+      <div class="shots b d2">
+        <div class="h"></div><div class="h o">test shot</div><div class="h">next shot</div>
+        <div>grind size</div><div class="v o"><span class="tex">d_1</span></div><div class="v ask"><span class="tex">d = ?</span></div>
+        <div>dry coffee in</div><div class="v o"><span class="tex">m_1</span></div><div class="v"><span class="tex">m</span></div>
+        <div>espresso out</div><div class="v o"><span class="tex">r_1 m_1</span></div><div class="v"><span class="tex">r m</span></div>
+        <div>shot time</div><div class="v o"><span class="tex">\Delta t_1</span></div><div class="v"><span class="tex">\Delta t</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- 3. One test shot -->
-  <section class="slide" data-scene="pour">
-    <div class="block" style="left:140px; top:150px; width:760px;">
-      <h2 class="b d1">One test shot</h2>
-      <ul class="measures b d2">
-        <li>dry coffee in <span class="tex">m_1</span></li>
-        <li>espresso out <span class="tex">r_1 m_1</span></li>
-        <li>shot time <span class="tex">\Delta t_1</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. Zoom into the puck -->
+  <!-- 4. Inside the puck: Darcy -->
   <section class="slide" data-scene="puck">
-    <div class="block" style="left:140px; top:200px; width:600px;">
+    <div class="block" style="left:140px; top:120px; width:520px;">
       <h2 class="b d1">Inside the puck</h2>
-      <p class="b d2">The machine pushes water through packed grains. How fast it gets through is Darcy's law:</p>
-      <div class="formula b d3" style="margin:34px 0 26px; font-size:44px;"><span class="tex" data-display>u = \frac{k}{\mu}\,\frac{\Delta p}{H}</span></div>
-      <p class="b d4 small"><em>k</em> is permeability: how easily the bed lets water through.</p>
+      <p class="b d2">Espresso is just water going through a porous medium. Darcy:</p>
+      <div class="formula b d3" style="margin:30px 0 26px; font-size:44px;"><span class="tex" data-display>u = -\frac{k}{\mu}\,\frac{dp}{dz}</span></div>
+      <p class="b d4 small"><span class="tex">k</span> permeability, <span class="tex">\mu</span> viscosity, <span class="tex">p</span> pressure. Flow out is <span class="tex">Q = uA</span>.</p>
     </div>
   </section>
 
-  <!-- 5. Grind size vs flow -->
-  <section class="slide" data-scene="grind">
-    <div class="block" style="left:140px; top:110px; width:1000px;">
+  <!-- 5. It's homework 1 -->
+  <section class="slide" data-scene="rod">
+    <div class="block" style="left:140px; top:120px; width:760px;">
+      <h2 class="b d1">It's our first homework</h2>
+      <p class="b d2">Water in = water out, <span class="tex">\frac{du}{dz} = 0</span>, turns Darcy into pure diffusion. Same equation as heating an insulated rod.</p>
+    </div>
+    <div class="block formula" style="left:140px; top:600px; font-size:46px; width:760px;">
+      <div class="b d3"><div class="gone" style="--d:1.2s; position:absolute; left:0; right:0;"><span class="tex" data-display>\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right)=0</span></div></div>
+      <div class="f" style="--d:2.3s;"><span class="tex" data-display>\frac{d}{dx}\left(k\,\frac{dT}{dx}\right)=0</span></div>
+    </div>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <g class="f" style="--d:2.2s"><rect x="1080" y="483" width="520" height="34" fill="url(#hatch)" rx="6"/><rect x="1080" y="683" width="520" height="34" fill="url(#hatch)" rx="6"/></g>
+      <g transform="translate(1340,600)">
+        <g class="rotcol"><rect x="-80" y="-260" width="160" height="520" rx="10" fill="url(#grainsP)" stroke="#c3c8ce" stroke-width="6"/></g>
+      </g>
+      <g class="f" style="--d:2.3s">
+        <rect x="1062" y="520" width="18" height="160" fill="#e0785a" rx="4"/>
+        <rect x="1600" y="520" width="18" height="160" fill="#7fb3d5" rx="4"/>
+      </g>
+    </svg>
+    <div class="lab gone" style="--d:1.1s; left:1445px; top:322px;"><span class="tex">p = \Delta p</span></div>
+    <div class="lab m gone" style="--d:1.1s; left:1445px; top:842px;"><span class="tex">p = 0</span></div>
+    <div class="lab f" style="--d:2.4s; left:930px; top:580px;"><span class="tex">T_\text{hot}</span></div>
+    <div class="lab f" style="--d:2.4s; left:1640px; top:580px;"><span class="tex">T_\text{cold}</span></div>
+  </section>
+
+  <!-- 6. Solver vs exact -->
+  <section class="slide" data-scene="solver">
+    <div class="block" style="left:140px; top:120px; width:760px;">
+      <h2 class="b d1">I rushed into the solver</h2>
+      <p class="b d2">I discretized it and solved for <span class="tex">p(z)</span> with my FVM code. Silly me: the exact solution is a straight line.</p>
+      <div class="formula b d3" style="margin-top:40px; font-size:46px;"><span class="tex" data-display>u = -\frac{k\,\Delta p}{\mu H}</span></div>
+    </div>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <g fill="#3a2a20" stroke="#c3c8ce" stroke-width="2">
+        <rect class="a" style="--d:.7s"  x="1010" y="720" width="110" height="60"/>
+        <rect class="a" style="--d:.76s" x="1010" y="660" width="110" height="60"/>
+        <rect class="a" style="--d:.82s" x="1010" y="600" width="110" height="60"/>
+        <rect class="a" style="--d:.88s" x="1010" y="540" width="110" height="60"/>
+        <rect class="a" style="--d:.94s" x="1010" y="480" width="110" height="60"/>
+        <rect class="a" style="--d:1.0s" x="1010" y="420" width="110" height="60"/>
+        <rect class="a" style="--d:1.06s" x="1010" y="360" width="110" height="60"/>
+        <rect class="a" style="--d:1.12s" x="1010" y="300" width="110" height="60"/>
+      </g>
+      <path class="f" style="--d:.6s" d="M1220 260 L1220 780 L1760 780" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
+      <path class="draw" style="--d:2.5s; --t:1.1s" pathLength="1" d="M1220 780 L1700 300" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#bfe6ff">
+        <circle class="a" style="--d:1.5s" cx="1250" cy="750" r="11"/>
+        <circle class="a" style="--d:1.6s" cx="1310" cy="690" r="11"/>
+        <circle class="a" style="--d:1.7s" cx="1370" cy="630" r="11"/>
+        <circle class="a" style="--d:1.8s" cx="1430" cy="570" r="11"/>
+        <circle class="a" style="--d:1.9s" cx="1490" cy="510" r="11"/>
+        <circle class="a" style="--d:2.0s" cx="1550" cy="450" r="11"/>
+        <circle class="a" style="--d:2.1s" cx="1610" cy="390" r="11"/>
+        <circle class="a" style="--d:2.2s" cx="1670" cy="330" r="11"/>
+      </g>
+    </svg>
+    <div class="lab m f" style="--d:.6s; left:1190px; top:220px;"><span class="tex">z</span></div>
+    <div class="lab m f" style="--d:.6s; left:1775px; top:760px;"><span class="tex">p</span></div>
+    <div class="lab m f" style="--d:.6s; left:1210px; top:795px;">0</div>
+    <div class="lab m f" style="--d:.6s; left:1680px; top:795px;"><span class="tex">\Delta p</span></div>
+    <div class="lab m f" style="--d:.6s; left:1180px; top:282px;"><span class="tex">H</span></div>
+    <div class="lab m f" style="--d:.6s; left:1005px; top:800px;">FVM cells</div>
+    <div class="lab f" style="--d:1.5s; left:1220px; top:880px;"><span style="color:var(--water)">●</span> solver (sexyefdy)</div>
+    <div class="lab f" style="--d:2.6s; left:1560px; top:880px;">— exact</div>
+  </section>
+
+  <!-- 7. Grind size: three beds -->
+  <section class="slide" data-scene="beds">
+    <div class="block" style="left:140px; top:120px; width:1500px;">
       <h2 class="b d1">Finer grind, slower water</h2>
-      <p class="b d2">The gaps between grains act like tiny tubes. Bigger grains, wider tubes, faster flow.</p>
-    </div>
-    <div class="block formula b d3" style="right:160px; top:150px; font-size:56px;"><span class="tex">k \propto d^2</span></div>
-  </section>
-
-  <!-- 6. The law -->
-  <section class="slide" data-scene="law">
-    <div class="block" style="left:0; right:0; top:170px; text-align:center;">
-      <h2 class="b d1">Divide the next shot by the test shot</h2>
-      <div class="formula big b d2" style="margin:70px 0 80px; font-size:44px;"><span class="tex" data-display>\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\,\frac{\Delta t_1}{\Delta t}}</span></div>
-      <p class="b d3" style="max-width:1200px; margin:0 auto;">Pressure, basket, water and the bean all cancel. Only the scale and the timer are left.</p>
-      <p class="b d4 small" style="margin-top:28px;">The app solves the same flow with my own FVM solver, <em>sexyefdy</em>, as a check.</p>
+      <p class="b d2">The gaps between grains are like tiny tubes. Wider tube, faster water: <span class="tex">k \propto d^2</span></p>
     </div>
   </section>
 
-  <!-- 7. Close -->
+  <!-- 8. Divide the two shots -->
+  <section class="slide" data-scene="divide">
+    <div class="block" style="left:140px; top:120px; width:1640px;">
+      <h2 class="b d1">Divide the two shots</h2>
+    </div>
+    <div class="block formula" style="left:140px; top:290px; font-size:50px;">
+      <div class="b d2"><span class="tex" data-display>\frac{\O{r_1 m_1}}{\x{c1}{\rho}\,\O{\Delta t_1}} = \frac{\x{c2}{C}\,\O{d_1^2}\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,\O{H_1}}</span></div>
+      <div class="b d3" style="margin-top:24px;"><span class="tex" data-display>\frac{r m}{\x{c1}{\rho}\,\Delta t} = \frac{\x{c2}{C}\,d^2\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,H}</span></div>
+    </div>
+    <ul class="why block" style="left:1180px; top:310px; width:600px;">
+      <li class="f" style="--d:1.2s"><span class="tex">\rho</span>same espresso</li>
+      <li class="f" style="--d:1.9s"><span class="tex">C</span>same bean and tamp</li>
+      <li class="f" style="--d:2.6s"><span class="tex">\Delta p</span>same machine</li>
+      <li class="f" style="--d:3.3s"><span class="tex">A</span>same basket</li>
+      <li class="f" style="--d:4.0s"><span class="tex">\mu</span>same water</li>
+    </ul>
+    <div class="block formula a" style="--d:4.8s; left:140px; top:740px; font-size:50px;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \sqrt{\frac{(r m/\O{r_1 m_1})\,(H/\O{H_1})}{\Delta t/\O{\Delta t_1}}}</span></div>
+  </section>
+
+  <!-- 9. Bulk density and the formula -->
+  <section class="slide" data-scene="formula">
+    <div class="block" style="left:140px; top:120px; width:1640px;">
+      <h2 class="b d1">Height follows the dose</h2>
+      <p class="b d2" style="max-width:1100px;">The same tamp packs the puck the same way: same <em>bulk density</em>, same basket.</p>
+    </div>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <g transform="translate(300,0)">
+        <g transform="translate(0,916)"><rect class="grow" x="-124" y="-170" width="248" height="170" fill="url(#grainsP)"/></g>
+        <path d="M-130 560 L-130 900 Q-130 920 -110 920 L110 920 Q130 920 130 900 L130 560" fill="none" stroke="#c3c8ce" stroke-width="8"/>
+      </g>
+      <g transform="translate(680,0)">
+        <g transform="translate(0,916)"><rect class="grow" style="--d:1.1s" x="-124" y="-270" width="248" height="270" fill="url(#grainsP)"/></g>
+        <path d="M-130 560 L-130 900 Q-130 920 -110 920 L110 920 Q130 920 130 900 L130 560" fill="none" stroke="#c3c8ce" stroke-width="8"/>
+      </g>
+    </svg>
+    <div class="lab f" style="--d:.9s; left:235px; top:950px;"><span class="tex">\O{m_1},\ \O{H_1}</span></div>
+    <div class="lab f" style="--d:1.4s; left:630px; top:950px;"><span class="tex">m,\ H</span></div>
+    <div class="block formula" style="left:1000px; top:400px; width:800px; text-align:center;">
+      <div class="a" style="--d:1.6s; font-size:42px;"><span class="tex" data-display>\rho_\text{b} = \frac{m}{AH} = \frac{\O{m_1}}{A\,\O{H_1}} \implies \frac{H}{\O{H_1}} = \frac{m}{\O{m_1}}</span></div>
+      <div class="a" style="--d:2.6s; margin-top:40px; font-size:60px;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \frac{m}{\O{m_1}}\sqrt{\frac{r}{\O{r_1}}\,\frac{\O{\Delta t_1}}{\Delta t}}</span></div>
+      <p class="legend a" style="--d:2.9s;"><b>● test shot</b> &nbsp;&nbsp;&nbsp; ● the shot you want</p>
+    </div>
+  </section>
+
+  <!-- 10. The dial isn't d -->
+  <section class="slide" data-scene="dial">
+    <div class="block" style="left:140px; top:120px; width:820px;">
+      <h2 class="b d1">The dial isn't <span class="tex">d</span></h2>
+      <p class="b d2">The gap between the burrs sets the grind size. But dial zero isn't <span class="tex">d = 0</span>: that's wherever the burrs touch, <span class="tex">s_0</span>.</p>
+      <div class="formula b d3" style="margin-top:36px; font-size:42px;"><span class="tex" data-display>s - s_0 = K x,\qquad x := \underbrace{m\sqrt{r/\Delta t}}_\text{scale and timer}</span></div>
+    </div>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <g class="close">
+        <path d="M1060 400 L1640 400 L1640 520 L1620 540 L1600 520 L1580 540 L1560 520 L1540 540 L1520 520 L1500 540 L1480 520 L1460 540 L1440 520 L1420 540 L1400 520 L1380 540 L1360 520 L1340 540 L1320 520 L1300 540 L1280 520 L1260 540 L1240 520 L1220 540 L1200 520 L1180 540 L1160 520 L1140 540 L1120 520 L1100 540 L1080 520 L1060 540 Z" fill="#c3c8ce"/>
+      </g>
+      <path d="M1060 780 L1640 780 L1640 640 L1620 620 L1600 640 L1580 620 L1560 640 L1540 620 L1520 640 L1500 620 L1480 640 L1460 620 L1440 640 L1420 620 L1400 640 L1380 620 L1360 640 L1340 620 L1320 640 L1300 620 L1280 640 L1260 620 L1240 640 L1220 620 L1200 640 L1180 620 L1160 640 L1140 620 L1120 640 L1100 620 L1080 640 L1060 620 Z" fill="#9aa1a9"/>
+      <g class="gone" style="--d:1.2s" stroke="#bfe6ff" stroke-width="3" fill="none"><path d="M1700 540 L1700 620"/><path d="M1688 552 L1700 540 L1712 552 M1688 608 L1700 620 L1712 608"/></g>
+    </svg>
+    <div class="lab gone" style="--d:1.2s; left:1725px; top:558px; color:var(--water)"><span class="tex">d</span></div>
+    <div class="lab f" style="--d:2.6s; left:1060px; top:820px;"><span class="tex">d = 0</span> at dial <span class="tex">s_0</span>, not at 0</div>
+  </section>
+
+  <!-- 11. Two calibration shots -->
+  <section class="slide" data-scene="calib">
+    <div class="block" style="left:140px; top:100px; width:1640px;">
+      <h2 class="b d1" style="margin-bottom:0;">Two calibration shots</h2>
+    </div>
+    <figure class="vid b d2" data-src="videos/shot1.mp4" data-rate="4" style="left:140px; top:250px; width:560px; height:315px;"><video></video><span class="tag">shot 1 · <span class="tex">s_1</span></span></figure>
+    <figure class="vid b d3" data-src="videos/shot2.mp4" data-rate="4" style="left:140px; top:595px; width:560px; height:315px;"><video></video><span class="tag">shot 2 · <span class="tex">s_2</span></span></figure>
+    <svg class="ill" viewBox="0 0 1920 1080">
+      <path class="f" style="--d:.8s" d="M900 250 L900 900 L1780 900" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
+      <path class="draw" style="--d:2.4s; --t:1.2s" pathLength="1" d="M900 815 L1740 360" stroke="#f3e9dc" stroke-width="4" fill="none"/>
+      <circle class="a" style="--d:1.4s" cx="1270" cy="615" r="14" fill="#d9a066"/>
+      <circle class="a" style="--d:1.8s" cx="1580" cy="447" r="14" fill="#d9a066"/>
+      <circle class="a" style="--d:3.4s" cx="900" cy="815" r="12" fill="#e0785a"/>
+      <path class="f" style="--d:4.0s" d="M1440 900 L1440 523 L900 523" stroke="#bfe6ff" stroke-width="3" stroke-dasharray="10 10" fill="none"/>
+      <circle class="a" style="--d:4.2s" cx="1440" cy="523" r="12" fill="#bfe6ff"/>
+    </svg>
+    <div class="lab o f" style="--d:1.5s; left:1215px; top:640px;">shot 1</div>
+    <div class="lab o f" style="--d:1.9s; left:1525px; top:472px;">shot 2</div>
+    <div class="lab f" style="--d:3.5s; left:925px; top:830px; color:var(--cancel);"><span class="tex">s_0</span> burrs touch</div>
+    <div class="lab f" style="--d:4.3s; left:925px; top:470px; color:var(--water);">setting for the target</div>
+    <div class="lab m f" style="--d:.8s; left:1600px; top:918px;">flow size <span class="tex">x</span></div>
+    <div class="lab m f" style="--d:.8s; left:820px; top:212px;">dial <span class="tex">s</span></div>
+    <div class="lab m f" style="--d:4.1s; left:1400px; top:918px;">target</div>
+  </section>
+
+  <!-- 12. The app -->
+  <section class="slide" data-scene="app">
+    <div class="block" style="left:140px; top:100px; width:1640px;">
+      <h2 class="b d1" style="margin-bottom:0;">The app does the rest</h2>
+    </div>
+    <figure class="vid b d2" data-src="videos/app.mp4" data-rate="2" style="left:320px; top:250px; width:1280px; height:720px;"><video></video></figure>
+  </section>
+
+  <!-- 13. Shot 3 -->
+  <section class="slide" data-scene="shot3">
+    <div class="block" style="left:140px; top:100px; width:1640px;">
+      <h2 class="b d1" style="margin-bottom:0;">Shot three, at the app's setting</h2>
+    </div>
+    <figure class="vid b d2" data-src="videos/shot3.mp4" data-rate="4" style="left:140px; top:250px; width:1120px; height:630px;"><video></video></figure>
+    <div class="card a" style="--d:1.6s; left:1310px; top:330px; width:470px;">
+      <div class="row h"><span></span><span>target</span><span>actual</span></div>
+      <!-- fill in from the real shot -->
+      <div class="row"><span>espresso out</span><span>— g</span><span>— g</span></div>
+      <div class="row"><span>shot time</span><span>— s</span><span>— s</span></div>
+    </div>
+  </section>
+
+  <!-- 14. Close -->
   <section class="slide" data-scene="end">
-    <div class="block" style="left:140px; top:220px; width:860px;">
-      <div class="eyebrow b d1">Next</div>
-      <h2 class="b d1">Test it on real shots</h2>
-      <p class="b d2">The formula is ready. Now it needs a scale, a timer and a lot of coffee.</p>
+    <div class="block" style="left:140px; top:120px; width:740px;">
+      <div class="eyebrow b d1">What could break it</div>
+      <h2 class="b d1">Same tamp isn't same packing</h2>
+      <p class="b d2">A finer grind makes more fines. They fill the gaps and can change <span class="tex">k</span>. More shots will tell.</p>
     </div>
     <div class="block b d3" style="left:140px; bottom:150px;">
       <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener"><span>Check the repo</span>github.com/anojewel/smexy-barista</a>
     </div>
   </section>
 
-  <!-- HUD -->
+  <!-- HUD over the shared scene -->
   <div id="watch" class="hud">
     <svg viewBox="0 0 200 200">
       <circle class="track" cx="100" cy="100" r="88"/>
@@ -192,240 +454,238 @@
     <span class="lab bot"><span class="tex">p = 0</span></span>
     <span class="arrow">↓</span>
   </div>
-  <div class="bedlab hud" data-bed="0">fine<small>slow</small></div>
-  <div class="bedlab hud" data-bed="1">medium</div>
-  <div class="bedlab hud" data-bed="2">coarse<small>fast</small></div>
+  <div class="bedlab hud">fine<small>narrow gaps, slow</small></div>
+  <div class="bedlab hud">medium<small>wider gaps</small></div>
+  <div class="bedlab hud">coarse<small>widest gaps, fast</small></div>
 
   <nav id="progress"></nav>
 </div>
 
-<script src="vendor/three.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script>
 (() => {
   const W = 1920, H = 1080;
   const $ = s => document.querySelector(s);
-  const stage = $('#stage');
+  const stage = $('#stage'), canvas = $('#world'), ctx = canvas.getContext('2d');
   const slides = [...document.querySelectorAll('.slide')];
+  const names = slides.map(s => s.dataset.scene);
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp01 = x => Math.min(1, Math.max(0, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('.tex').forEach(el =>
-    katex.render(el.textContent, el, { displayMode: el.hasAttribute('data-display'), throwOnError: false }));
+  // ---------- math: \O{..} marks test-shot values, \x{cN}{..} a term that cancels ----------
+  const macros = { '\\O': '\\textcolor{##d9a066}{#1}', '\\x': '\\htmlClass{cx #1}{#2}' };
+  document.querySelectorAll('.tex').forEach(el => katex.render(el.textContent, el, {
+    displayMode: el.hasAttribute('data-display'), throwOnError: false, macros,
+    trust: c => c.command === '\\htmlClass', strict: false,
+  }));
 
-  // ---------- renderer ----------
-  const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.localClippingEnabled = true;
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 100);
-
+  // ---------- stage scaling ----------
+  let pr = 1;
   function fit() {
     const s = Math.min(innerWidth / W, innerHeight / H);
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-    renderer.setPixelRatio(Math.min(2.5, s * devicePixelRatio));
-    renderer.setSize(W, H, false);
+    pr = Math.min(3, s * devicePixelRatio);
+    canvas.width = Math.round(W * pr); canvas.height = Math.round(H * pr);
   }
-  addEventListener('resize', fit); fit();
+  let dirty = true;
+  addEventListener('resize', () => { fit(); dirty = true; }); fit();
 
-  // Soft studio reflections for the steel
-  {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = new THREE.Scene();
-    env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x5a4636, side: THREE.BackSide })));
-    const panel = (w, h, p, k, c = 0xffffff) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
-      m.position.set(...p); m.lookAt(0, 0, 0); env.add(m);
+  // ---------- the shared 2D scene, in world units (y down) ----------
+  const C = { coffee: '#3a1a09', crema: '#c58750', cremaDark: '#8a5328', inside: '#1d140f', grip: '#2a211c', gripHi: '#45372f' };
+  const P = d => new Path2D(d);
+  const RR = (x, y, w, h, r) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
+  const ell = (x, y, rx, ry) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, 0, 0, 6.283); return p; };
+  const basketOuter = P('M -200 -300 L 200 -300 L 186 -215 Q 183 -200 168 -200 L -168 -200 Q -183 -200 -186 -215 Z');
+  const basketInner = P('M -182 -300 L 182 -300 L 171 -222 Q 169 -212 158 -212 L -158 -212 Q -169 -212 -171 -222 Z');
+  const bodyPath = P('M -160 -200 L 160 -200 L 72 -122 L -72 -122 Z');
+  const spouts = [-1, 1].map(s => P(`M ${s * 14} -102 L ${s * 30} -102 L ${s * 34} -72 L ${s * 22} -72 Z`));
+  const sheen = P('M -138 -300 L -104 -300 L -100 -202 L -132 -202 Z');
+
+  const steel = ctx.createLinearGradient(-220, 0, 220, 0);
+  [[0, '#7d848c'], [.18, '#e9ecef'], [.38, '#c3c8ce'], [.75, '#9aa1a9'], [1, '#6b7279']].forEach(([o, c]) => steel.addColorStop(o, c));
+  const cupShade = ctx.createLinearGradient(-150, 0, 150, 0);
+  [[0, '#d6c9b8'], [.3, '#f6eee3'], [.7, '#e6dacb'], [1, '#c9bba9']].forEach(([o, c]) => cupShade.addColorStop(o, c));
+
+  // Grains: irregular polygons, batched by colour
+  const GRAIN = ['#5b3a22', '#67432a', '#724c30', '#7d5535', '#603e26', '#88613e'];
+  function pack(x0, x1, y0, y1, r) {
+    const paths = GRAIN.map(() => new Path2D()), step = 1.8 * r;
+    for (let y = y1 - r * 0.9; y > y0 + r * 0.4; y -= step * 0.87)
+      for (let x = x0 + r * 0.8 + rand(0, step); x < x1 - r * 0.6; x += step) {
+        const p = paths[Math.random() * paths.length | 0], gx = x + rand(-.15, .15) * r, gy = y + rand(-.45, .45) * r;
+        const n = 6 + (Math.random() * 3 | 0), a0 = rand(0, 6.283);
+        for (let i = 0; i < n; i++) {
+          const a = a0 + i / n * 6.283, rr = r * 1.05 * rand(.78, 1.1);
+          const px = gx + Math.cos(a) * rr, py = gy + Math.sin(a) * rr;
+          i ? p.lineTo(px, py) : p.moveTo(px, py);
+        }
+        p.closePath();
+      }
+    return paths;
+  }
+  // Grains never move, so each bed is drawn once into an image at load
+  function bake(x0, y0, w, h, res, paths, clip) {
+    const c = document.createElement('canvas'); c.width = Math.ceil(w * res); c.height = Math.ceil(h * res);
+    const g = c.getContext('2d');
+    g.setTransform(res, 0, 0, res, -x0 * res, -y0 * res);
+    g.fillStyle = C.inside; g.fill(clip);
+    g.clip(clip);
+    paths.forEach((p, i) => { g.fillStyle = GRAIN[i]; g.fill(p); });
+    g.strokeStyle = 'rgba(25,12,6,.55)'; g.lineWidth = 1.4;
+    paths.forEach(p => g.stroke(p));
+    return { c, x0, y0, w, h };
+  }
+  const drawBaked = b => ctx.drawImage(b.c, b.x0, b.y0, b.w, b.h);
+
+  // Water: each particle leaves a trail as long as its speed, so faster water streaks
+  const T = 8, TRAIL = 0.4;
+  function makeFlow({ n, x0, x1, y0, y1, speed, amp, freq, width }) {
+    const seeds = Array.from({ length: n }, () => ({ x: rand(x0, x1), y: rand(y0, y1), ph: rand(0, 6.28), sp: speed * rand(.75, 1.25) }));
+    const span = y1 - y0, X = (s, y) => Math.min(x1, Math.max(x0, s.x + amp * Math.sin(y * freq + s.ph)));
+    const edge = y => smooth(y0, y0 + .1 * span, y) * (1 - smooth(y1 - .1 * span, y1, y));
+    return {
+      update(dt) { for (const s of seeds) { s.y += s.sp * dt; if (s.y > y1) { s.y -= span; s.x = rand(x0, x1); } } },
+      draw() {
+        ctx.lineCap = 'round'; ctx.lineWidth = width;
+        for (const s of seeds) {
+          let px = X(s, s.y), py = s.y;
+          ctx.fillStyle = `rgba(191,230,255,${edge(py)})`;
+          ctx.beginPath(); ctx.arc(px, py, width * .55, 0, 6.283); ctx.fill();
+          for (let j = 1; j <= T; j++) {
+            const y = s.y - j / T * s.sp * TRAIL, x = X(s, y);
+            ctx.strokeStyle = `rgba(191,230,255,${edge(y) * Math.pow(1 - j / T, 1.4)})`;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+            px = x; py = y;
+          }
+        }
+      },
     };
-    panel(12, 4, [0, 12, 4], 6);
-    panel(4, 9, [-12, 3, 6], 4, 0xffe0c0);
-    panel(3, 9, [12, 2, -4], 1.8, 0xcfe0ff);
-    scene.environment = pmrem.fromScene(env, 0.03).texture;
   }
-  const key = new THREE.DirectionalLight(0xfff0e0, 2.4); key.position.set(4, 8, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffb878, 2.0); rim.position.set(-6, 3, -5); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xfff3e6, 0x1a120d, 0.6));
 
-  // Round soft dot for particles and shadows
-  function radialTexture(inner, outer) {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  }
-  const dotTex = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
-  })();
+  const puckImg = bake(-182, -300, 364, 90, 3, pack(-172, 172, -290, -212, 8), basketInner);
+  const puckFlow = makeFlow({ n: 60, x0: -160, x1: 160, y0: -290, y1: -214, speed: 14, amp: 4, freq: .35, width: 5 });
 
-  // Cutaway: everything with this plane loses its z > constant half
-  const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
+  // Beds: fine / medium / coarse, water speed ∝ d² (Darcy + Kozeny-Carman)
+  const BED_R = [7, 13, 22], BED_X = [3600, 4050, 4500], BED_TOP = -390, BED_BOT = 90;
+  const beds = BED_R.map((r, i) => {
+    const x = BED_X[i];
+    return {
+      frame: RR(x - 180, BED_TOP, 360, BED_BOT - BED_TOP, 10),
+      img: bake(x - 180, BED_TOP, 360, BED_BOT - BED_TOP, 2.5, pack(x - 178, x + 178, BED_TOP + 2, BED_BOT - 2, r), RR(x - 180, BED_TOP, 360, BED_BOT - BED_TOP, 10)),
+      flow: makeFlow({ n: 40, x0: x - 170, x1: x + 170, y0: BED_TOP, y1: BED_BOT, speed: 11 * (r / 7) ** 2, amp: r * .9, freq: 1 / (r * 1.6), width: 7 }),
+    };
+  });
 
-  // Materials that fade with the rig
-  const rigMats = [];
-  const rm = m => (rigMats.push(m), m);
-  const steel = rm(new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.24, side: THREE.DoubleSide, clippingPlanes: [cutPlane] }));
-  const steelSolid = rm(new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.24 }));
-  const gripMat = rm(new THREE.MeshStandardMaterial({ color: 0x1b1512, roughness: 0.45, metalness: 0.05 }));
-  const ceramic = rm(new THREE.MeshStandardMaterial({ color: 0xf2ede5, roughness: 0.2, metalness: 0 }));
-  const crema = rm(new THREE.MeshStandardMaterial({ color: 0x9a5626, roughness: 0.4, metalness: 0 }));
-  const streamMat = rm(new THREE.MeshStandardMaterial({ color: 0x3a1a09, roughness: 0.12, metalness: 0, emissive: 0x140602 }));
-  const shadowMat = rm(new THREE.MeshBasicMaterial({ map: radialTexture('rgba(0,0,0,.55)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
-  const grainMat = rm(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane] }));
+  // Cup: rim ellipse at RIM_Y, tapering down to BOT_Y
+  const RIM_Y = 150, BOT_Y = 300, R_TOP = 150, R_BOT = 98, K = .2;
+  const rAt = y => lerp(R_TOP, R_BOT, (y - RIM_Y) / (BOT_Y - RIM_Y));
+  const cupBody = P(`M ${-R_TOP} ${RIM_Y} L ${R_TOP} ${RIM_Y} L ${R_BOT + 12} ${BOT_Y - 14} Q ${R_BOT} ${BOT_Y} ${R_BOT - 14} ${BOT_Y} L ${-R_BOT + 14} ${BOT_Y} Q ${-R_BOT} ${BOT_Y} ${-R_BOT - 12} ${BOT_Y - 14} Z`);
+  const opening = ell(0, RIM_Y, R_TOP, R_TOP * K);
 
-  const rig = new THREE.Group(); scene.add(rig);
-
-  // ---------- portafilter ----------
-  const pf = new THREE.Group(); pf.position.set(0, 1.0, 0); rig.add(pf);
-  {
-    const prof = [[0, -0.03], [0.84, -0.03], [0.97, 0.02], [1.04, 0.12], [1.04, 0.48], [1.16, 0.5], [1.16, 0.6],
-      [0.98, 0.6], [0.98, 0.13], [0.93, 0.05], [0.83, 0.02], [0, 0.02]].map(([x, y]) => new THREE.Vector2(x, y));
-    pf.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 120), steel));
-    for (const s of [-1, 1]) { // bayonet ears
-      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.22), steel);
-      ear.position.set(0, 0.55, s * 1.22); pf.add(ear);
+  function drawCup(fill) {
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill(ell(0, 320, 255, 24));
+    ctx.fillStyle = '#d9cdbd'; ctx.fill(ell(0, 312, 235, 26));
+    ctx.fillStyle = '#efe6da'; ctx.fill(ell(0, 306, 235, 22));
+    ctx.strokeStyle = '#d9cdbd'; ctx.lineWidth = 17;
+    ctx.beginPath(); ctx.ellipse(rAt(215) + 18, 215, 40, 46, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = cupShade; ctx.fill(cupBody);
+    ctx.fillStyle = '#bfb09d'; ctx.fill(opening);
+    if (fill > .005) {
+      const y = lerp(BOT_Y - 24, RIM_Y + 16, fill), hw = rAt(y) - 8;
+      ctx.save(); ctx.clip(opening);
+      ctx.fillStyle = C.crema; ctx.fill(ell(0, y, hw, hw * K));
+      ctx.strokeStyle = C.cremaDark; ctx.lineWidth = 3; ctx.stroke(ell(0, y, hw, hw * K));
+      ctx.restore();
     }
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.42, 0.32, 64), steel);
-    body.position.y = -0.19; pf.add(body);
-    const block = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 32), steel);
-    block.position.y = -0.41; pf.add(block);
+    ctx.strokeStyle = '#f7f1e8'; ctx.lineWidth = 6; ctx.stroke(opening);
+  }
+
+  function drawPortafilter(cut, pw, alpha) {
+    ctx.save(); ctx.translate(196, -252); ctx.rotate(.08);
+    ctx.fillStyle = '#aeb4bb'; ctx.fill(RR(-6, -12, 120, 24, 10));
+    ctx.fillStyle = C.grip; ctx.fill(RR(104, -22, 330, 44, 22));
+    ctx.fillStyle = C.gripHi; ctx.fill(RR(122, -15, 288, 7, 3.5));
+    ctx.restore();
+    ctx.fillStyle = steel; ctx.fill(bodyPath);
+    ctx.fillStyle = '#9aa1a9'; ctx.fill(RR(-46, -124, 92, 22, 4));
+    ctx.fillStyle = '#7d848c'; spouts.forEach(s => ctx.fill(s));
+    // cross-section: wall, dark inside, grains and water
+    ctx.fillStyle = steel; ctx.fill(basketOuter);
+    drawBaked(puckImg);
+    ctx.save(); ctx.clip(basketInner);
+    if (pw > .01) { ctx.globalAlpha = alpha * pw; puckFlow.draw(); }
+    ctx.restore();
+    // the front wall fades away to reveal the section
+    if (cut < .999) {
+      ctx.save(); ctx.globalAlpha = alpha * (1 - cut);
+      ctx.fillStyle = steel; ctx.fill(basketOuter);
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill(sheen);
+      ctx.restore();
+    }
+    ctx.fillStyle = '#d9dde1'; ctx.fill(RR(-222, -318, 444, 20, 8));
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill(RR(-210, -300, 420, 4, 2));
+  }
+
+  function drawStreams(top, bottom, now) {
+    if (bottom - top < .5) return;
+    ctx.strokeStyle = C.coffee; ctx.lineWidth = 7; ctx.lineCap = 'round';
     for (const s of [-1, 1]) {
-      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.24, 20), steelSolid);
-      sp.position.set(s * 0.13, -0.55, 0); sp.rotation.z = s * 0.18; pf.add(sp);
+      const x = s * 28 + Math.sin(now / 60 + s) * 1.2;
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + Math.sin(now / 45 + s * 2) * 1.5, bottom); ctx.stroke();
     }
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 24), steelSolid);
-    arm.rotation.z = Math.PI / 2 + 0.1; arm.position.set(1.45, 0.1, 0); pf.add(arm);
-    const grip = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 1.8, 8, 32), gripMat);
-    grip.rotation.z = Math.PI / 2 + 0.1; grip.position.set(2.75, -0.03, 0); pf.add(grip);
   }
 
-  // Coffee grains: irregular, faceted
-  const grainGeo = new THREE.IcosahedronGeometry(1, 0);
-  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(),
-        tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpC = new THREE.Color();
-  function setGrain(mesh, i, x, y, z, r) {
-    tmpP.set(x, y, z);
-    tmpE.set(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28)); tmpQ.setFromEuler(tmpE);
-    tmpS.set(r * rand(0.8, 1.2), r * rand(0.7, 1.1), r * rand(0.8, 1.25));
-    mesh.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
-    tmpC.setHSL(rand(0.06, 0.085), rand(0.4, 0.6), rand(0.1, 0.22));
-    mesh.setColorAt(i, tmpC);
-  }
-
-  // The puck inside the basket
-  {
-    const N = 1500, puck = new THREE.InstancedMesh(grainGeo, grainMat, N);
-    for (let i = 0; i < N; i++) {
-      let x, z; do { x = rand(-0.93, 0.93); z = rand(-0.93, 0.93); } while (x * x + z * z > 0.93 * 0.93);
-      setGrain(puck, i, x, rand(0.07, 0.42), z, rand(0.045, 0.065));
+  function drawBeds() {
+    for (const b of beds) {
+      drawBaked(b.img);
+      ctx.save(); ctx.clip(b.frame); b.flow.draw(); ctx.restore();
+      ctx.strokeStyle = 'rgba(243,233,220,.35)'; ctx.lineWidth = 2.5; ctx.stroke(b.frame);
     }
-    pf.add(puck);
   }
 
-  // ---------- particles: water winding down through grains ----------
-  function makeFlow({ n, x0, x1, y0, y1, z, speed, amp, freq, size }) {
-    const pos = new Float32Array(n * 3), col = new Float32Array(n * 4), seeds = [];
-    const water = new THREE.Color(0xbfe6ff);
-    for (let i = 0; i < n; i++) seeds.push({ x: rand(x0, x1), y: rand(y0, y1), ph: rand(0, 6.28), sp: speed * rand(0.75, 1.25) });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
-    const mat = new THREE.PointsMaterial({ size, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, opacity: 0 });
-    const points = new THREE.Points(geo, mat); points.renderOrder = 10;
-    const span = y1 - y0;
-    function update(dt) {
-      if (mat.opacity <= 0.001) return;
-      seeds.forEach((s, i) => {
-        s.y -= s.sp * dt;
-        if (s.y < y0) { s.y += span; s.x = rand(x0, x1); }
-        const x = Math.min(x1, Math.max(x0, s.x + amp * Math.sin(s.y * freq + s.ph)));
-        pos.set([x, s.y, z], i * 3);
-        const a = smooth(y0, y0 + 0.12 * span, s.y) * (1 - smooth(y1 - 0.12 * span, y1, s.y));
-        col.set([water.r, water.g, water.b, a], i * 4);
-      });
-      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    }
-    return { points, mat, update };
-  }
-
-  const puckFlow = makeFlow({ n: 240, x0: -0.88, x1: 0.88, y0: 0.06, y1: 0.44, z: 0.02, speed: 0.07, amp: 0.05, freq: 30, size: 0.075 });
-  pf.add(puckFlow.points);
-
-  // ---------- cup ----------
-  const cup = new THREE.Group(); cup.position.set(0, -1.41, 0); rig.add(cup);
-  const rIn = y => 0.42 + 0.36 * Math.pow(Math.max(0, y) / 0.85, 0.65);
-  {
-    const pts = [[0, 0], [0.34, 0], [0.37, 0.03], [0.39, 0.06]];
-    for (let y = 0.08; y <= 0.86; y += 0.04) pts.push([rIn(y) + 0.05, y]);
-    pts.push([rIn(0.88) + 0.03, 0.9], [rIn(0.88) - 0.005, 0.895]);
-    for (let y = 0.86; y >= 0.08; y -= 0.04) pts.push([rIn(y), y]);
-    pts.push([0, 0.07]);
-    cup.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 96), ceramic));
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 16, 48, Math.PI * 1.2), ceramic);
-    handle.rotation.z = -Math.PI * 0.6; handle.position.set(rIn(0.5) + 0.12, 0.48, 0); cup.add(handle);
-    const saucer = [[0, 0], [0.95, 0], [1.08, 0.05], [1.14, 0.1], [1.08, 0.1], [0.92, 0.055], [0.45, 0.035], [0, 0.035]];
-    const s = new THREE.Mesh(new THREE.LatheGeometry(saucer.map(([x, y]) => new THREE.Vector2(x, y)), 96), ceramic);
-    s.position.y = -0.035; cup.add(s);
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), shadowMat);
-    sh.rotation.x = -Math.PI / 2; sh.position.y = -0.04; cup.add(sh);
-  }
-  const surface = new THREE.Mesh(new THREE.CircleGeometry(1, 72), crema);
-  surface.rotation.x = -Math.PI / 2; cup.add(surface);
-
-  // Two streams from the spouts; unit cylinders hanging from their top
-  const SPOUT_Y = 0.32;
-  const streams = [-1, 1].map(s => {
-    const g = new THREE.CylinderGeometry(0.022, 0.03, 1, 16, 1, true); g.translate(0, -0.5, 0);
-    const m = new THREE.Mesh(g, streamMat); m.position.x = s * 0.15; rig.add(m); return m;
-  });
-
-  // ---------- three beds: fine / medium / coarse ----------
-  const bedMats = [];
-  const BED_R = [0.045, 0.08, 0.13];
-  const beds = new THREE.Group(); beds.position.y = 1.2; scene.add(beds);
-  const bedFlows = [];
-  const bedLineMat = new THREE.LineBasicMaterial({ color: 0xf3e9dc, transparent: true, opacity: 0 });
-  const bedGrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, flatShading: true, transparent: true, opacity: 0 });
-  bedMats.push(bedLineMat, bedGrainMat);
-  BED_R.forEach((r, b) => {
-    const g = new THREE.Group(); g.position.x = (b - 1) * 2.25; beds.add(g);
-    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.6, 2.0, 0.34)), bedLineMat));
-    const step = 2 * r * 1.02, spots = [];
-    for (let y = -0.98 + r; y < 0.98 - r * 0.5; y += step * 0.88)
-      for (let x = -0.78 + r + rand(0, step); x < 0.78 - r * 0.6; x += step)
-        for (let z = -0.15 + r; z < 0.15 - r * 0.3 || z === -0.15 + r; z += step) spots.push([x, y, z]);
-    const mesh = new THREE.InstancedMesh(grainGeo, bedGrainMat, spots.length);
-    spots.forEach(([x, y, z], i) => setGrain(mesh, i, x + rand(-.3, .3) * r, y + rand(-.75, .75) * r, z, r));
-    g.add(mesh);
-    const speed = 0.07 * Math.pow(r / BED_R[0], 2); // Darcy + Kozeny-Carman: u ∝ k ∝ d²
-    const f = makeFlow({ n: 70, x0: -0.74, x1: 0.74, y0: -0.95, y1: 0.95, z: 0.2, speed, amp: r * 0.9, freq: 1 / (r * 1.6), size: 0.1 });
-    g.add(f.points); bedFlows.push(f);
-  });
-
-  // ---------- scenes: one camera state per slide ----------
+  // ---------- one camera state per slide: cam = [centre x, centre y, zoom] ----------
+  const base = { world: 1, cut: 0, pw: 0, watch: 0, br: 0, brA: [-238, -290, -214], labels: 0 };
+  const PUCK = [-170, -255, 2.3], RIG_RIGHT = [-240, 10, 1.0], BEDS = [4008, -225, 1.15];
   const S = {
-    title:   { cam: [3.6, 1.3, 9.4],  tgt: [2.7, 0.0, 0],   rot: 1.35, rig: 1, cut: 0, pw: 0, beds: 0, watch: 0, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
-    problem: { cam: [-1.0, 0.9, 8.6], tgt: [-1.9, 0.0, 0],  rot: 0.7, rig: 1, cut: 0, pw: 0, beds: 0, watch: 1, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
-    pour:    { cam: [-1.0, 0.7, 7.6], tgt: [-1.7, -0.1, 0], rot: 0.7, rig: 1, cut: 0, pw: 0, beds: 0, watch: 1, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
-    puck:    { cam: [-1.15, 2.0, 5.2], tgt: [-1.2, 1.2, 0], rot: 0, rig: 1, cut: 1, pw: 1, beds: 0, watch: 0, br: 1, brA: [-1.3, 1.42, 1.06], labels: 0 },
-    grind:   { cam: [0, 1.1, 8.8],    tgt: [0, 1.7, 0],     rot: 0, rig: 0, cut: 1, pw: 0, beds: 1, watch: 0, br: 1, brA: [-3.45, 2.2, 0.2], labels: 1 },
-    law:     { cam: [0, 1.4, 11],     tgt: [0, 1.2, 0],     rot: 0, rig: 0, cut: 1, pw: 0, beds: 0, watch: 0, br: 0, brA: [-3.45, 2.2, 0.2], labels: 0 },
-    end:     { cam: [-2.0, 1.4, 9.4], tgt: [-2.6, 0.0, 0],  rot: 1.35, rig: 1, cut: 0, pw: 0, beds: 0, watch: 0, br: 0, brA: [-1.3, 1.42, 1.06], labels: 0 },
+    title:   { ...base, cam: [740, 10, .85] },
+    trial:   { ...base, cam: [705, 10, .95], world: 0 },
+    problem: { ...base, cam: RIG_RIGHT, watch: 1 },
+    puck:    { ...base, cam: PUCK, cut: 1, pw: 1, br: 1 },
+    rod:     { ...base, cam: PUCK, cut: 1, pw: 1, world: 0 },
+    solver:  { ...base, cam: PUCK, cut: 1, world: 0 },
+    beds:    { ...base, cam: BEDS, cut: 1, br: 1, brA: [3395, BED_TOP, BED_BOT], labels: 1 },
+    divide:  { ...base, cam: BEDS, world: 0 },
+    formula: { ...base, cam: BEDS, world: 0 },
+    dial:    { ...base, cam: BEDS, world: 0 },
+    calib:   { ...base, cam: BEDS, world: 0 },
+    app:     { ...base, cam: BEDS, world: 0 },
+    shot3:   { ...base, cam: RIG_RIGHT, world: 0 },
+    end:     { ...base, cam: RIG_RIGHT },
   };
-  const flat = o => { const r = {}; for (const k in o) Array.isArray(o[k]) ? o[k].forEach((v, i) => r[k + i] = v) : r[k] = o[k]; return r; };
-  const names = slides.map(s => s.dataset.scene);
+  // zoom is tweened in log space so a big zoom feels even
+  const flat = o => { const r = {}; for (const k in o) Array.isArray(o[k]) ? o[k].forEach((v, i) => r[k + i] = k === 'cam' && i === 2 ? Math.log(v) : v) : r[k] = o[k]; return r; };
   let cur = flat(S.title), from = cur, to = cur, t0 = 0;
   const DUR = reduced ? 1 : 1600;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-  // ---------- slides ----------
+  // ---------- videos ----------
+  document.querySelectorAll('.vid').forEach(f => {
+    const v = f.querySelector('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.addEventListener('error', () => f.classList.add('missing'));
+    v.src = f.dataset.src;
+  });
+  function media(i) {
+    slides.forEach((s, j) => s.querySelectorAll('.vid video').forEach(v => {
+      if (j === i) { try { v.currentTime = 0; } catch (e) {} v.playbackRate = +v.parentElement.dataset.rate || 1; v.play().catch(() => {}); }
+      else v.pause();
+    }));
+  }
+
+  // ---------- navigation ----------
   const progress = $('#progress');
   slides.forEach(() => progress.appendChild(document.createElement('i')));
   let idx = -1, pourStart = Infinity;
@@ -436,10 +696,10 @@
     slides.forEach((s, j) => s.classList.toggle('on', j === i));
     [...progress.children].forEach((d, j) => d.classList.toggle('on', j <= i));
     from = { ...cur }; to = flat(S[names[i]]); t0 = instant ? -1e9 : performance.now();
-    pourStart = names[i] === 'pour' ? performance.now() + (instant ? 0 : 900) : Infinity;
+    pourStart = names[i] === 'problem' ? performance.now() + (instant ? 0 : 1000) : Infinity;
+    media(i);
     history.replaceState(null, '', '#' + (i + 1));
   }
-
   addEventListener('keydown', e => {
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
@@ -453,73 +713,56 @@
   // ---------- per frame ----------
   const watch = $('#watch'), secsEl = $('#secs'), prog = $('#watch .prog');
   const bracket = $('#bracket'), bedLabs = [...document.querySelectorAll('.bedlab')];
-  const v = new THREE.Vector3();
-  const toStage = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
-  const SHOT = 28, SHOT_MS = 4800, GROW = 300;
+  const SHOT = 28, SHOT_MS = 4800, GROW = 300, SPOUT_Y = -72;
   let last = performance.now();
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
     const k = ease(clamp01((now - t0) / DUR));
     for (const key in to) cur[key] = from[key] + (to[key] - from[key]) * k;
-
-    // camera, with a slow breath so the scene never freezes
-    const br = reduced ? 0 : 1;
-    camera.position.set(cur.cam0 + br * 0.05 * Math.sin(now / 4300), cur.cam1 + br * 0.03 * Math.sin(now / 5100), cur.cam2);
-    camera.lookAt(cur.tgt0, cur.tgt1, cur.tgt2);
-
-    // rig fade
-    rig.visible = cur.rig > 0.002;
-    rig.rotation.y = cur.rot;
-    rigMats.forEach(m => {
-      const want = m === shadowMat ? true : cur.rig < 0.999;
-      if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; }
-      m.opacity = cur.rig;
-    });
-    // cutaway: slice plane sweeps from in front of the basket to its middle
-    cutPlane.constant = cur.cut < 0.001 ? 100 : 1.35 * (1 - cur.cut);
-    puckFlow.mat.opacity = cur.pw * cur.rig; puckFlow.update(dt);
-
-    // beds
-    beds.visible = cur.beds > 0.002;
-    bedLineMat.opacity = 0.35 * cur.beds; bedGrainMat.opacity = cur.beds;
-    bedGrainMat.depthWrite = cur.beds > 0.98;
-    bedFlows.forEach(f => { f.mat.opacity = cur.beds; f.update(dt); });
+    const cx = cur.cam0, cy = cur.cam1, s = Math.exp(cur.cam2);
+    const toStage = (x, y) => [(x - cx) * s + W / 2, (y - cy) * s + H / 2];
 
     // the shot: constant flow, so the cup fills at a steady rate
-    const name = names[idx];
-    let p, el = now - pourStart;
-    if (name === 'title' || name === 'problem') p = 0;
-    else if (name === 'pour') p = clamp01(el / SHOT_MS);
-    else p = 1;
-    const h = 0.08 + 0.42 * p, surfaceY = cup.position.y + h;
-    surface.visible = p > 0.005;
-    surface.position.y = h; surface.scale.setScalar(rIn(h) * 0.995);
+    const name = names[idx], el = now - pourStart;
+    const p = name === 'title' || name === 'trial' ? 0 : name === 'problem' ? clamp01(el / SHOT_MS) : 1;
+    const levelY = lerp(BOT_Y - 24, RIM_Y + 16, p);
     let top = SPOUT_Y, bottom = SPOUT_Y;
-    if (name === 'pour' && el > 0) {
-      const len = SPOUT_Y - surfaceY;
-      bottom = SPOUT_Y - len * clamp01(el / GROW);
-      if (el > SHOT_MS) top = SPOUT_Y - len * clamp01((el - SHOT_MS) / GROW);
-      bottom = Math.max(bottom, surfaceY);
+    if (name === 'problem' && el > 0) {
+      const len = levelY - SPOUT_Y;
+      bottom = SPOUT_Y + len * clamp01(el / GROW);
+      if (el > SHOT_MS) top = SPOUT_Y + len * clamp01((el - SHOT_MS) / GROW);
     }
-    streams.forEach(s => {
-      s.visible = top - bottom > 0.005;
-      s.position.y = top; s.scale.set(1 + 0.12 * Math.sin(now / 45 + s.position.x * 40), Math.max(0.001, top - bottom), 1);
-    });
+
+    // redraw only while something moves: a camera move, the pour, or visible water
+    const [rigL] = toStage(-260, 0), [rigR] = toStage(640, 0), [bedL] = toStage(3400, 0), [bedR] = toStage(4700, 0);
+    const rigOn = cur.world > .004 && rigR > 0 && rigL < W, bedsOn = cur.world > .004 && bedR > 0 && bedL < W;
+    const moving = now - t0 < DUR + 50 || (name === 'problem' && el < SHOT_MS + GROW + 100) || (rigOn && cur.pw > .01) || bedsOn;
+    if (rigOn && cur.pw > .01) puckFlow.update(dt);
+    if (bedsOn) beds.forEach(b => b.flow.update(dt));
+    if (moving || dirty) {
+      dirty = false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (cur.world > .004) {
+        ctx.setTransform(pr * s, 0, 0, pr * s, pr * (W / 2 - cx * s), pr * (H / 2 - cy * s));
+        ctx.globalAlpha = cur.world;
+        if (rigOn) { drawCup(p); drawStreams(top, bottom, now); drawPortafilter(cur.cut, cur.pw, cur.world); }
+        if (bedsOn) drawBeds();
+        ctx.globalAlpha = 1;
+      }
+    }
+
     const secs = SHOT * p;
     secsEl.textContent = secs.toFixed(1);
     prog.setAttribute('stroke-dasharray', `${secs / 30} 1`);
     watch.style.opacity = cur.watch;
 
-    // HUD tied to 3D points
-    const [bx, byT] = toStage(cur.brA0, cur.brA1, 0), [, byB] = toStage(cur.brA0, cur.brA2, 0);
-    Object.assign(bracket.style, { left: bx + 'px', top: byT + 'px', height: (byB - byT) + 'px', opacity: cur.br });
+    const [bx, byT] = toStage(cur.brA0, cur.brA1), [, byB] = toStage(cur.brA0, cur.brA2);
+    Object.assign(bracket.style, { left: bx + 'px', top: byT + 'px', height: (byB - byT) + 'px', opacity: cur.br * cur.world });
     bedLabs.forEach((l, b) => {
-      const [lx, ly] = toStage((b - 1) * 2.25, 1.2 - 1.12, 0);
-      Object.assign(l.style, { left: lx + 'px', top: ly + 'px', opacity: cur.labels });
+      const [lx, ly] = toStage(BED_X[b], BED_BOT);
+      Object.assign(l.style, { left: lx + 'px', top: (ly + 22) + 'px', opacity: cur.labels * cur.world });
     });
-
-    renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
 
