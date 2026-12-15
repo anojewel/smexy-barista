@@ -17,23 +17,23 @@ A 👾 means "not checked yet". A cell loses its 👾 only once you could defend
 
 ## Order
 
-Each alien has a code: the section letter and its place in that section. The code sits on the 👾 line (`👾 D3`) or in the code marker (`# 👾 D8 check: ...`).
+The notebook is `study/main_derivation.ipynb`. Each alien has a code: the section letter and its place in that section. The code sits on the 👾 line (`👾 D3`) or in the code marker (`# 👾 V1 check: ...`).
 
-Q The Question · D Darcy's Law · S Shape of k · G Grind Size to k · C Calibration · R Dose to Grind · L Limits · E Implementation Example · U How to Use
+Q The Question · D Darcy in a Uniform Puck · V Checks · K From Grind to k · H The Answer by Hand · C What the Code Does · S The Shape of k · L Limits · A Answer
 
 Easy wins first, then the headline result, then what backs it up.
 
-1. **Warm-up:** W1, W2 (imports, units), Q1
-2. **Darcy:** D1, D2, D3, G1, R1, R2, R3, S1, S2, S3, D3
-3. **Grain size:** G1
-4. **The answer:** R1, R2, R3, S1, S2, S3, R3 (this is the whole result; everything after it is support)
-5. **Calibration:** C1, C2
-6. **Limits:** L1
-7. **The solver:** D4, D5, D6, D7, D8, C3, R4
-8. **Shape, the easy part:** S1, S2, S3, S6, S7, S8, S9
-9. **Shape, the hard part:** S3, S4, S5 (compaction, and the result doesn't need it)
-10. **Sauter mean:** G2, G3
-11. **Using it:** E1 to E9, U1
+1. **Warm-up:** Q1, Q2 (imports), Q3 (units)
+2. **Darcy:** D1, D2, D3
+3. **Grain size:** K1
+4. **The answer:** H1, H2, H3, H4 (this is the whole result; everything after it is support)
+5. **The solver:** D4, V1
+6. **The code:** C1, C2, V2
+7. **The app, rebuilt:** V3, V4, V5
+8. **Shape, the easy part:** S2, S3, S8, V6
+9. **Shape, the hard part:** S5, S6 (compaction, and the result doesn't need it)
+10. **Shape that breaks it:** S7, V7
+11. **Wrap-up:** L1, A1
 
 ## When stuck: /learn
 
@@ -52,8 +52,8 @@ One alien = one markdown cell or one code group (its start and end markers count
 
 | Originally | Eliminated | Remaining |
 |---|---|---|
-| 41 | 13 | 28 |
+| 29 | 0 | 29 |
 
-Eliminated so far: W1 (imports), W2 (units), Q1, D1, D2, D3, G1, R1, R2, R3, S1, S2, S3
+Eliminated so far: none in this notebook. Two cells came over already cleared from the old one and carry no 👾: the Shape of k intro ($s$ and $k_0\hat k$) and the compaction setup.
 
 Claude updates this after every elimination.

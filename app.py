@@ -220,6 +220,6 @@ offset, or steps that aren't even), so the size ratio is the solid answer and th
 **Assumptions.** Same bean and tamp (same packing and bulk density), the same pressure, the shot taken as steady, a puck
 that changes only with height (no channelling), and 1 g of espresso as 1 ml. A test shot far off the target leans hardest
 on these: a very fast shot may be channelling, and a big grind change makes more fines. The full derivation is in
-`study/problem_app.ipynb`.
+`study/main_derivation.ipynb`.
 """
     )

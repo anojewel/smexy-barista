@@ -8,12 +8,12 @@ This is Juliano's plan, in his order.
    - Plot: grind against dose for a uniform bed, a compacted bed (tight bottom) and a fixed fines skin. Uniform and compaction sit on the same line, and the skin bends away.
    - Uniform and compaction use `Recipe.predict(reference, shape=...)`. The skin's shape changes with $H$, so solve each height with `Bed.with_flow_rate` and `shape=skin(H)` from the notebook's shapes cell.
    - Claim it precisely: layers change $k$ a lot, but stretching layers don't change $d/d_\text{ref}$.
-4. **Quick derivation: the profile is stretchy, so treat k as uniform.** $s:=z/H$, $k=k_0\hat k(s)$, so $\int_0^H dz/k=(H/k_0)\,I$, and $I$ cancels between doses (cells S1, S2).
+4. **Quick derivation: the profile is stretchy, so treat k as uniform.** $s:=z/H$, $k=k_0\hat k(s)$, so $\int_0^H dz/k=(H/k_0)\,I$, and $I$ cancels between doses (the Shape of k section).
 5. **End.** The grind size used, and a check that the flow rate comes out as needed (the solver's time to the target output). Thank you.
 
 ## To do in the next session
 
-- Build the three-curve plot (step 3) as a 👾-marked cell in `study/problem.ipynb`.
+- Three-curve plot (step 3): done, Check 7 (V7) in `study/main_derivation.ipynb`.
 - Slides or speaker notes for the five steps, timed to 3 minutes.
 - Real shot numbers, if Juliano has them, to replace the placeholders for the ending.
 
