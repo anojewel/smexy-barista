@@ -1,4 +1,4 @@
-# Talk script: the miss, and why
+# Talk script: a model, its checks, and the miss
 
 A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15. Each beat has three parts:
 
@@ -6,15 +6,19 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
+A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 to 10 minutes.
 
 ## What changed
 
-The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 9 s. The talk builds up to that shot without giving it away:
+The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 9 s. The talk is built as model, then checks, then experiment, so each part maps onto the rubric:
 
-1. The derivation explains where 12.4 came from.
-2. Shot 3 is the reveal, and it misses.
-3. Two possible reasons, given as possibilities rather than claims, then the honest next step: more research and a better theoretical model.
+1. **Model.** The derivation explains where 12.4 came from.
+2. **Verification.** The FVM solver against exact solutions: a uniform puck (error at round-off) and a puck whose $k$ changes with depth (error falls as $\Delta z^2$, second order). This checks the code, not the physics.
+3. **Calibration.** Two shots fit the model's two unknowns. They are inputs, not evidence.
+4. **Validation.** Shot 3, which the model never saw, is the one real test, and it misses.
+5. **Two unproven hypotheses**, each with the test that would check it, then the next step: test them and build a better model.
+
+The verification numbers come from running `src/models.py`: the uniform case matches the straight line to about $10^{-13}$ at 10 and at 120 cells. For $\hat k(s) = 0.5 + s$, the exact effective permeability is $k_0/\ln 3$, and the error falls by a factor of 4 every time the cell count doubles, from 10 to 160 cells.
 
 ## How explainer videos are built, and what this script takes from them
 
@@ -67,13 +71,16 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 **Rubric:** methods, because it says why FVM diffusion is the right tool · about 30 s
 
-## 5. Solver, then the exact line
+## 5. Solver, the exact line, and verification
 
-**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, one at a time from top to bottom, tracing $p(z)$. A straight dashed line, the exact solution, draws through them. A small gap readout settles to a tiny number. 
+**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, tracing $p(z)$. On the second tap, the exact straight line draws through them and $u = -\frac{k\,\Delta p}{\mu H}$ appears. On the third tap, a card with two rows:
 
-**Say.** "Of course, I rushed into the solver: discretized it, solved for $p(z)$ with my FVM code. Silly me, the exact solution is a straight line, $u = -\frac{k\,\Delta p}{\mu H}$. At least the solver agrees with it, which checks the code."
+- $k = k_0$: $\varepsilon \approx 10^{-13}$ ✓
+- $k = k(z)$: $\varepsilon \propto \Delta z^2$ ✓
 
-**Rubric:** methods and verify (solver against the exact solution) · about 40 s
+**Say.** "I solve for $p(z)$ with my FVM code, cell by cell. For a uniform puck there's also an exact solution: a straight line, so $u = -\frac{k\,\Delta p}{\mu H}$. That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end."
+
+**Rubric:** methods and verify (solver against two exact solutions, with the convergence order) · about 50 s
 
 ## 6. Finer grind, slower water
 
@@ -119,30 +126,30 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 A line draws through the two dots and extends down to the axis, where it marks $s_0 \approx 7.5$, "burrs touch". A horizontal tick at the target $x$ (17 g, ratio 2, 30 s) runs to the line, then drops to the dial: **12.4**. A small "solver = formula" check-mark badge appears by the line.
 
-**Say.** "Two shots, one coarse, one fine. Same speed on both clips: the fine one is still dripping long after the coarse one is done. Each becomes a point. The line through them hits zero where the burrs touch, and the target sits at 12.4. The app's solver and the closed form agree."
+**Say.** "Two calibration shots, one fine, one coarse. They don't test the model yet: they fit its two unknowns. Same speed on both clips: the fine one is still dripping long after the coarse one is done. Each becomes a point. The line through them hits the axis where the burrs touch, and the target sits at 12.4. The app's solver and the closed form both give 12.4, a second check on the code."
 
-**Rubric:** methods and verify (solver against the formula) · about 50 s (the clips run under the speech)
+**Rubric:** methods (calibration) and verify (solver against the formula) · about 50 s (the clips run under the speech)
 
 ## 10. Shot three, at 12.4
 
-**Screen.** The plot stays. A hollow target circle pulses on the line at 12.4. **Hold for a beat: the audience should expect the shot to land there.** Then the `predict_12point4` clip plays in a box at left, at 4×. When it ends, its dot flies to the plot. It lands far to the right of the target, on top of the 18.6 dot, at nearly the same $x$. A dashed arrow from the target to the real dot shows the miss.
+**Screen.** The plot stays. A hollow target circle pulses on the line at 12.4. **Hold for a beat: the audience should expect the shot to land there.** Then the `predict_12point4` clip plays in a box at left, at 4×. When it ends, its dot flies to the plot. It lands far to the right of the target, right below the 18.6 dot, at nearly the same $x$. A dashed arrow from the target to the real dot shows the miss, then a faint dashed line joins the real dot to the 18.6 dot to show they share an $x$.
 
-**Say.** "So I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right: it ran much too fast."
+**Say.** "Now validation: a shot the model never saw. I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right, right below the 18.6 shot. At 12.4 it ran almost as fast as a much coarser grind. So the flow jumps somewhere between 10 and 12.4, and a straight line through two points can't show that."
 
-**Rubric:** verify, the honest kind · about 35 s
+**Rubric:** verify (validation against an independent shot) and interpret · about 45 s
 
 ## 11. Why it might have missed
 
-**Screen.** The heading *Why it might have missed*. One bullet per tap:
+**Screen.** The heading *Why it might have missed*. Two unproven hypotheses, one per tap, each with the test that would check it:
 
-1. **Unsteady flow.** The model assumes a steady $Q$. The setting-10 shot dribbled stop-start.
-2. **Same packing at every grind.** Assumed, not tested. A finer grind makes more fines, which can fill the gaps.
+1. **Unsteady flow at an extreme grind.** Setting 10 dribbled stop-start, not steady Darcy flow. Its point may not belong on the line, and two points always fit one. *Test:* calibrate with two steady shots near the target.
+2. **Permeability varies through the puck.** Fines may collect at the outlet, and the puck may compress. Then one $k = Cd^2$ for the whole puck breaks down. *Test:* solve with $k(z)$, which the solver already handles.
 
-On the third tap: "Next: more research, and a better theoretical model."
+On the third tap: "Both unproven. Next: test them, then a better model."
 
-**Say.** "Why did it miss? I think it might be two things. First, unsteadiness: the model assumes the flow is steady for the whole shot, but the fine shot dribbled stop-start. Second, I assumed the same packing at every grind, but a finer grind makes more fines, and they can fill the gaps. Honestly, I need more research, and a better theoretical model."
+**Say.** "Why did it miss? I have two hypotheses, and neither is proven yet. First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily. Second, the permeability may change through the puck. Fines can wash down and collect at the outlet, and the puck can squeeze under pressure. Then one $k$ for the whole puck breaks down. The test: solve with $k(z)$, which the solver already handles, and which I verified earlier. So that's the next step: test both, and build a better model from what they show."
 
-**Rubric:** interpret and limitations · about 40 s
+**Rubric:** interpret and limitations, each hypothesis paired with its test · about 60 s
 
 ## Thank you
 

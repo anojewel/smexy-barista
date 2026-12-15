@@ -106,6 +106,8 @@
   .bul::before { content: ""; position: absolute; left: 0; top: 24px; width: 16px; height: 16px; border-radius: 50%; background: var(--crema); }
   .bul .t { font: 500 60px/1.1 var(--serif); color: var(--cream); }
   .bul p { margin-top: 14px; }
+  .bul p.test { color: var(--cream); }
+  .bul p.test b { font-weight: 600; color: var(--water); margin-right: 14px; }
   h1 { font: 500 150px/.92 var(--serif); letter-spacing: -.02em; }
   p { font: 400 36px/1.4 var(--sans); color: var(--muted); }
   em { font-style: normal; color: var(--cream); }
@@ -333,8 +335,8 @@
   </section>
 
   <!-- 5. Solver vs exact -->
-  <section class="slide" data-scene="solver" data-steps="2">
-    <aside class="say"><p>Of course, I rushed into the solver: discretized it, solved for <span class="tex">p(z)</span> with my FVM code. Silly me, the exact solution is a straight line, <span class="tex">u = -\frac{k\,\Delta p}{\mu H}</span>. At least the solver agrees with it, which checks the code.</p></aside>
+  <section class="slide" data-scene="solver" data-steps="3">
+    <aside class="say"><p>I solve for <span class="tex">p(z)</span> with my FVM code, cell by cell. For a uniform puck there's also an exact solution: a straight line, so <span class="tex">u = -\frac{k\,\Delta p}{\mu H}</span>.</p><p>That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end.</p></aside>
     <svg class="ill" viewBox="0 0 1920 1080">
       <g fill="#3a2a20" stroke="#c3c8ce" stroke-width="2">
         <rect class="a" style="--d:.5s"  x="1010" y="720" width="110" height="60"/>
@@ -359,7 +361,14 @@
       </g>
       <g class="step" data-step="2"><path class="draw" style="--d:.1s; --t:1.1s" pathLength="1" d="M1220 780 L1700 300" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     </svg>
-    <div class="step" data-step="2"><div class="block formula f" style="--d:.9s; left:140px; top:470px; width:760px; font-size:64px; text-align:center;"><span class="tex" data-display>u = -\frac{k\,\Delta p}{\mu H}</span></div></div>
+    <div class="step" data-step="2"><div class="block formula f" style="--d:.9s; left:140px; top:420px; width:760px; font-size:64px; text-align:center;"><span class="tex" data-display>u = -\frac{k\,\Delta p}{\mu H}</span></div></div>
+    <!-- verification: error against the exact solution, uniform k and a k that changes with depth -->
+    <div class="step" data-step="3">
+      <div class="card a" style="--d:.1s; left:200px; top:720px; width:640px;">
+        <div class="row"><span><span class="tex">k = k_0</span></span><span><span class="tex">\varepsilon \approx 10^{-13}</span></span><span style="color:#7fd18b">✓</span></div>
+        <div class="row"><span><span class="tex">k = k(z)</span></span><span><span class="tex">\varepsilon \propto \Delta z^2</span></span><span style="color:#7fd18b">✓</span></div>
+      </div>
+    </div>
     <div class="lab m f" style="--d:.6s; left:1190px; top:220px;"><span class="tex">z</span></div>
     <div class="lab m f" style="--d:.6s; left:1775px; top:760px;"><span class="tex">p</span></div>
     <div class="lab m f" style="--d:.6s; left:1210px; top:795px;">0</div>
@@ -455,7 +464,7 @@
 
   <!-- 9. Two calibration shots, one line -->
   <section class="slide" data-scene="calib" data-steps="3">
-    <aside class="say"><p>Two shots, one coarse, one fine. Same speed on both clips: the fine one is still dripping long after the coarse one is done. Each becomes a point. The line through them hits zero where the burrs touch, and the target sits at 12.4. The app's solver and the closed form agree.</p></aside>
+    <aside class="say"><p>Two calibration shots, one fine, one coarse. They don't test the model yet: they fit its two unknowns. Same speed on both clips: the fine one is still dripping long after the coarse one is done.</p><p>Each becomes a point. The line through them hits the axis where the burrs touch, and the target sits at 12.4. The app's solver and the closed form both give 12.4, a second check on the code.</p></aside>
     <div data-until="2">
       <!-- both at the same speed, each started near its button press, so the comparison is fair -->
       <figure class="vid" data-src="videos/cal10.mp4" data-start="0" data-clock="0.5" data-rate="6" style="left:100px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 10</span></span></figure>
@@ -491,7 +500,7 @@
 
   <!-- 10. Shot three, at 12.4 -->
   <section class="slide" data-scene="shot3" data-steps="2">
-    <aside class="say"><p>So I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right: it ran much too fast.</p></aside>
+    <aside class="say"><p>Now validation: a shot the model never saw. I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right, right below the 18.6 shot.</p><p>At 12.4 it ran almost as fast as a much coarser grind. So the flow jumps somewhere between 10 and 12.4, and a straight line through two points can't show that.</p></aside>
     <div class="plot"></div>
     <svg class="ill" viewBox="0 0 1920 1080">
       <circle class="pulse" cx="1207" cy="575" r="22" fill="none" stroke="#bfe6ff" stroke-width="4"/>
@@ -501,6 +510,8 @@
       <svg class="ill" viewBox="0 0 1920 1080">
         <circle class="fly" style="--d:2.4s; --fx:-1147px; --fy:-171px" cx="1607" cy="573" r="14" fill="#e5484d"/>
         <path class="f" style="--d:3.3s" d="M1232 575 L1580 573" stroke="#e5484d" stroke-width="3" stroke-dasharray="10 8" fill="none" marker-end="url(#headR)"/>
+        <!-- same flow size as the 18.6 shot: the two dots share an x -->
+        <path class="f" style="--d:4s" d="M1603 555 L1600 293" stroke="rgba(243,233,220,.45)" stroke-width="2" stroke-dasharray="6 8" fill="none"/>
       </svg>
       <div class="card a" style="--d:2.8s; left:100px; top:650px; width:720px;">
         <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
@@ -509,18 +520,18 @@
     </div>
   </section>
 
-  <!-- Why it might have missed: two bullets, one per tap, then the honest next step -->
+  <!-- Why it might have missed: two unproven hypotheses, one per tap, each with the test that would check it -->
   <section class="slide" data-scene="why" data-steps="3">
-    <aside class="say"><p>Why did it miss? I think it might be two things. First, unsteadiness: the model assumes the flow is steady for the whole shot, but the fine shot dribbled stop-start. Second, I assumed the same packing at every grind, but a finer grind makes more fines, and they can fill the gaps.</p><p>Honestly, I need more research, and a better theoretical model.</p></aside>
+    <aside class="say"><p>Why did it miss? I have two hypotheses, and neither is proven yet.</p><p>First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily.</p><p>Second, the permeability may change through the puck. Fines can wash down and collect at the outlet, and the puck can squeeze under pressure. Then one <span class="tex">k</span> for the whole puck breaks down. The test: solve with <span class="tex">k(z)</span>, which the solver already handles, and which I verified earlier.</p><p>So that's the next step: test both, and build a better model from what they show.</p></aside>
     <div class="block a" style="--d:.1s; left:200px; top:150px; font: 500 80px/1 var(--serif); color: var(--cream);">Why it might have missed</div>
     <div class="step" data-step="1">
-      <div class="bul a" style="--d:.5s; top:340px;"><div class="t">Unsteady flow</div><p>The model assumes a steady <span class="tex">Q</span>. The setting-10 shot dribbled stop-start.</p></div>
+      <div class="bul a" style="--d:.5s; top:300px;"><div class="t">Unsteady flow at an extreme grind</div><p>Setting 10 dribbled stop-start, not steady Darcy flow. Its point may not belong on the line, and two points always fit one.</p><p class="test"><b>Test</b> Calibrate with two steady shots near the target.</p></div>
     </div>
     <div class="step" data-step="2">
-      <div class="bul a" style="--d:.1s; top:540px;"><div class="t">Same packing at every grind</div><p>Assumed, not tested. A finer grind makes more fines, which can fill the gaps.</p></div>
+      <div class="bul a" style="--d:.1s; top:580px;"><div class="t">Permeability varies through the puck</div><p>Fines may collect at the outlet, and the puck may compress. Then one <span class="tex">k = Cd^2</span> for the whole puck breaks down.</p><p class="test"><b>Test</b> Solve with <span class="tex">k(z)</span>, which the solver already handles.</p></div>
     </div>
     <div class="step" data-step="3">
-      <div class="block a" style="--d:.1s; left:200px; top:790px; font: 400 44px/1.3 var(--sans); color: var(--water);">Next: more research, and a better theoretical model.</div>
+      <div class="block a" style="--d:.1s; left:200px; top:880px; font: 400 44px/1.3 var(--sans); color: var(--water);">Both unproven. Next: test them, then a better model.</div>
     </div>
   </section>
 
