@@ -17,7 +17,7 @@ A 👾 means "not checked yet". A cell loses its 👾 only once you could defend
 
 ## Order
 
-The notebook is `study/main_derivation.ipynb`. Each alien has a code: the section letter and its place in that section. The code sits on the 👾 line (`👾 D3`) or in the code marker (`# 👾 V1 check: ...`).
+The notebook is `main_derivation.ipynb`. Each alien has a code: the section letter and its place in that section. The code sits on the 👾 line (`👾 D3`) or in the code marker (`# 👾 V1 check: ...`).
 
 Q The Question · D Darcy in a Uniform Puck · V Checks · K From Grind to k · H The Answer by Hand · C What the Code Does · S The Shape of k · L Limits · A Answer
 

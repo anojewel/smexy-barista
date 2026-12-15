@@ -13,7 +13,7 @@ This is Juliano's plan, in his order.
 
 ## To do in the next session
 
-- Three-curve plot (step 3): done, Check 7 (V7) in `study/main_derivation.ipynb`.
+- Three-curve plot (step 3): done, Check 7 (V7) in `main_derivation.ipynb`.
 - Slides or speaker notes for the five steps, timed to 3 minutes.
 - Real shot numbers, if Juliano has them, to replace the placeholders for the ending.
 
