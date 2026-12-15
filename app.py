@@ -82,10 +82,24 @@ with right:
     st.subheader("Your answer", anchor=False)
     answer_box = st.container()
     # 👾 the dial's zero: typed in, or found from a second shot. Neither picked means no suggested setting.
-    zero_source = st.radio("Where your burrs touch (to suggest a grinder setting)",
-                           [KNOW_ZERO, SECOND_SHOT], index=None,
-                           help="Grain size grows with how far the dial is from where the burrs touch, "
-                                "not from the printed 0, so the app needs that point to suggest a number.")
+    # The radio and the second-shot help side by side.
+    radio_col, pick_col = st.columns([3, 2], vertical_alignment="bottom")
+    zero_source = radio_col.radio("Where your burrs touch (to suggest a grinder setting)",
+                                 [KNOW_ZERO, SECOND_SHOT], index=None,
+                                 help="Grain size grows with how far the dial is from where the burrs touch, "
+                                      "not from the printed 0, so the app needs that point to suggest a number.")
+    # 👾 beside the radio, level with the second-shot option, and always there so it can help you pick.
+    # What to hold fixed and what to change: only the grind may differ, or C and the packing won't cancel.
+    pick_col.popover("How to pull the second shot", icon=":material/help:").markdown(
+        "**Change only the grind.** Move the dial a few steps from your first shot, either way. Too close "
+        "and the two shots look alike; too far and the coffee packs differently.\n\n"
+        "**Keep the same:**\n"
+        "- the coffee: same bag, same roast\n"
+        "- the basket, the tamp and the way you prepare the puck\n"
+        "- the machine and its pressure\n\n"
+        "**Before you pull it:** after turning the dial, grind a little and throw it away. The first grounds out "
+        "are still from the old setting. Then weigh the cup and time the shot as before. The dose can "
+        "differ: the app accounts for it.")
     zero_text = second = None
     if zero_source == KNOW_ZERO:
         zero_text = st.text_input("Burrs touch at", placeholder="e.g. 2",
@@ -93,17 +107,6 @@ with right:
                                        "the first faint chirp, then read the dial and back off at once. Never "
                                        "grind beans there. If your grinder's 0 is that point, enter 0.")
     elif zero_source == SECOND_SHOT:
-        # 👾 what to hold fixed and what to change: only the grind may differ, or C and the packing won't cancel
-        st.markdown(
-            "**Change only the grind.** Move the dial a few steps from your first shot, either way. Too close "
-            "and the two shots look alike; too far and the coffee packs differently.\n\n"
-            "**Keep the same:**\n"
-            "- the coffee: same bag, same roast\n"
-            "- the basket, the tamp and the way you prepare the puck\n"
-            "- the machine and its pressure\n\n"
-            "**Before you pull it:** after turning the dial, grind a little and throw it away. The first grounds out "
-            "are still from the old setting. Then weigh the cup and time the shot as before. The dose can "
-            "differ: the app accounts for it.")
         c1, c2, c3 = st.columns(3)
         # 👾 the second dose follows the first, like the target dose
         if st.session_state.get("second_dose") in (None, st.session_state.get("second_followed")):
