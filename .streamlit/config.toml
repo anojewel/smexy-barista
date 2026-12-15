@@ -1,0 +1,7 @@
+# Input borders dark enough to see (3.6:1 against white; the default is 1.4:1).
+[theme]
+borderColor = "#8a8580"
+
+# Hides the developer-only "Deploy" button; the main menu stays.
+[client]
+toolbarMode = "minimal"
