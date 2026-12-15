@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, then fourteen beats. At a slow pace, the whole talk runs about 9 minutes.
+A title card, then fourteen beats. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
 
 ## What changed
 
@@ -99,13 +99,24 @@ The clip freezes on its last frame.
 
 **Rubric:** formulate, with the closure model and its reason · about 40 s
 
-## 7. Divide, then height
+## 7. Put the pieces together
 
-**Screen.** This merges the current *divide* and *formula* scenes. Two copies of $\frac{r m}{\rho \Delta t} = \frac{C d^2 \Delta p A}{\mu H}$ stack as a fraction. $\rho$, $C$, $\Delta p$, $A$ and $\mu$ each fade as its pair cancels. Then the two pucks grow in height in step with their dose, side by side: $H/H_1 = m/m_1$. The result lands: $\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\frac{\Delta t_1}{\Delta t}}$.
+**Screen.** One tap per move. Terms that carry over glide from their place in one equation to their place in the next.
 
-**Say.** "Divide the two shots. Same machine, basket, water, bean and tamp, so everything else cancels. Height follows the dose: same tamp, same bulk density. So the grind ratio is just the scale and the timer."
+1. Three equations side by side: $Q = uA$, $u = \frac{k\,\Delta p}{\mu H}$ and $k = Cd^2$.
+2. $Cd^2$ slides out of $k = Cd^2$ into the $k$ slot of $u$.
+3. The pieces of $u$ slide into $Q$: $Q = \frac{Cd^2\,\Delta p\,A}{\mu H}$.
+4. The cup side appears below it: $Q = \frac{V}{\Delta t} = \frac{rm}{\rho\,\Delta t}$.
+5. Both sides meet in the middle: $\frac{rm}{\rho\,\Delta t} = \frac{Cd^2\,\Delta p\,A}{\mu H}$.
+6. The test-shot copy appears above it, with test-shot values in orange.
+7. Divide: $\rho$, $C$, $\Delta p$, $A$ and $\mu$ are struck out one by one.
+8. What's left: $\frac{d}{d_1} = \sqrt{\frac{(rm/r_1 m_1)(H/H_1)}{\Delta t/\Delta t_1}}$.
+9. The equations clear. Two pucks grow with their dose, beside $\rho_\text{b} = \frac{m}{AH} \implies \frac{H}{H_1} = \frac{m}{m_1}$.
+10. The grind ratio lands: $\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\frac{\Delta t_1}{\Delta t}}$.
 
-**Rubric:** formulate · about 40 s
+**Say.** "Now put the pieces together. Flow out $Q = uA$, Darcy across the puck (the minus sign is just direction), and $k = Cd^2$. Put $k$ into $u$, then $u$ into $Q$. From the cup, $Q$ is volume out over time, $\frac{rm}{\rho\,\Delta t}$. Set them equal. Write it for the test shot too, and divide: same machine, basket, water, bean and tamp, so everything else cancels. Height follows the dose: same tamp, same bulk density. So the grind ratio is just the scale and the timer."
+
+**Rubric:** formulate · about 70 s
 
 ## 8. The dial isn't $d$
 

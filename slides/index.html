@@ -51,8 +51,10 @@
   /* Steps inside a slide: a step's parts mount (and start their timelines) when the step is reached.
      Parts that should leave at step N sit in a wrapper with class untilN. */
   .step:not(.on) { display: none; }
-  .until2, .until3 { transition: opacity .5s ease; }
-  .slide.st2 .until2, .slide.st3 .until3 { opacity: 0; }
+  [data-until] { transition: opacity .2s ease; }
+  [data-until].out { opacity: 0; }
+  /* terms tagged \mv{name}{..} glide from their place in the previous step to their place in this one */
+  .katex .mv { display: inline-block; }
 
   /* Drawing parts play a timeline once their slide (or step) is on */
   .a, .f { opacity: 0; }
@@ -84,7 +86,7 @@
   .slide.on .pulse { animation: pulse 1.6s ease-in-out .6s infinite both; }
   @keyframes pulse { 0%, 100% { opacity: .45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
   /* the burrs close until they touch */
-  .slide.on .close { animation: shut 1.3s cubic-bezier(.65,0,.35,1) 1.3s both; }
+  .slide.st2 .close { animation: shut 1.3s cubic-bezier(.65,0,.35,1) .2s both; }
   @keyframes shut { to { transform: translateY(80px); } }
 
   .ill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
@@ -122,9 +124,9 @@
     background: var(--cancel); border-radius: 1em; transform: scaleX(0) rotate(-16deg); transform-origin: left center;
   }
   .slide.on .cx::after { animation: strike .35s ease-out both; }
-  .slide.on .c1::after { animation-delay: 1.2s; } .slide.on .c2::after { animation-delay: 1.9s; }
-  .slide.on .c3::after { animation-delay: 2.6s; } .slide.on .c4::after { animation-delay: 3.3s; }
-  .slide.on .c5::after { animation-delay: 4.0s; }
+  .slide.on .c1::after { animation-delay: .3s; } .slide.on .c2::after { animation-delay: .7s; }
+  .slide.on .c3::after { animation-delay: 1.1s; } .slide.on .c4::after { animation-delay: 1.5s; }
+  .slide.on .c5::after { animation-delay: 1.9s; }
   @keyframes strike { from { transform: scaleX(0) rotate(-16deg); } to { transform: scaleX(1) rotate(-16deg); } }
 
   /* Video slots: data-start / data-end trim the clip (seconds of the file), data-rate speeds it up.
@@ -167,9 +169,9 @@
   .bedlab { position: absolute; transform: translate(-50%, 0); font: 500 34px/1 var(--sans); color: var(--cream); white-space: nowrap; text-align: center; }
   .bedlab i { display: block; margin: 0 auto; border-radius: 50%; background: #88613e; }
 
-  #progress { position: absolute; right: 70px; bottom: 50px; display: flex; gap: 8px; }
-  #progress i { width: 20px; height: 4px; border-radius: 2px; background: rgba(243,233,220,.18); transition: background .4s ease; }
-  #progress i.on { background: var(--crema); }
+  /* one bar for the whole talk: every tap moves it */
+  #progress { position: absolute; right: 70px; bottom: 50px; width: 320px; height: 4px; border-radius: 2px; background: rgba(243,233,220,.18); overflow: hidden; }
+  #progress b { display: block; height: 100%; width: 0; background: var(--crema); transition: width .4s ease; }
 
   /* speaker script: each slide's <aside class="say">, shown in a bottom bar while "s" is on */
   .say { display: none; }
@@ -253,19 +255,21 @@
   </section>
 
   <!-- 1. Cold open: the miss -->
-  <section class="slide" data-scene="open">
+  <section class="slide" data-scene="open" data-steps="2">
     <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong.</p></aside>
     <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
-    <div class="card a" style="--d:3.2s; left:1290px; top:90px; width:540px;">
-      <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
-      <div class="row"><span class="k">actual</span><span class="bad"><span class="tex">54\,\text{g}</span></span><span class="bad"><span class="tex">9\,\text{s}</span></span></div>
+    <div class="step" data-step="2">
+      <div class="card a" style="--d:.1s; left:1290px; top:90px; width:540px;">
+        <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
+        <div class="row"><span class="k">actual</span><span class="bad"><span class="tex">54\,\text{g}</span></span><span class="bad"><span class="tex">9\,\text{s}</span></span></div>
+      </div>
     </div>
   </section>
 
   <!-- 2. The problem: trial and error, then what one test shot tells you -->
-  <section class="slide" data-scene="problem" data-steps="2">
+  <section class="slide" data-scene="problem" data-steps="4">
     <aside class="say"><p>Finding the grind setting usually takes a lot of trial and error. I pull one test shot: grind <span class="tex">d_1</span>, dose <span class="tex">m_1</span> in, <span class="tex">r_1 m_1</span> out, in <span class="tex">\Delta t_1</span>. What grind <span class="tex">d</span> gives the shot I want? The machine sets the pressure: <span class="tex">\Delta p</span> on top, zero at the outlet.</p></aside>
-    <div class="until2" style="position:absolute; inset:0; background: radial-gradient(ellipse 70% 80% at 40% 45%, #2b1e15 0%, #15100c 55%, var(--bg) 100%);">
+    <div data-until="2" style="position:absolute; inset:0; background: radial-gradient(ellipse 70% 80% at 40% 45%, #2b1e15 0%, #15100c 55%, var(--bg) 100%);">
       <svg class="ill" viewBox="0 0 1920 1080">
         <g font-family="ui-monospace,Menlo,monospace" font-size="44" text-anchor="middle" fill="#cbbdae">
           <g transform="translate(300,480)"><g class="a" style="--d:.4s"><use href="#cupS"/><text y="-50">8</text><text class="mark" y="250" fill="#e5484d">✗</text></g></g>
@@ -278,25 +282,30 @@
     </div>
     <div class="step" data-step="2">
       <div class="wl o f" style="--d:.6s" data-at="0 -400"><span class="tex">d_1,\ m_1</span></div>
-      <div class="wl o f" style="--d:6.2s" data-at="-470 230"><span class="tex">r_1 m_1</span></div>
-      <div class="lab o f" style="--d:6.2s; left:1660px; top:900px; transform:translateX(-50%);"><span class="tex">\Delta t_1</span></div>
-      <div class="wl big f" style="--d:7s; --t:.8s" data-at="-700 -470"><span class="tex">d = {?}</span></div>
+    </div>
+    <div class="step" data-step="3">
+      <div class="wl o f" style="--d:.1s" data-at="-470 230"><span class="tex">r_1 m_1</span></div>
+      <div class="lab o f" style="--d:.1s; left:1660px; top:900px; transform:translateX(-50%);"><span class="tex">\Delta t_1</span></div>
+    </div>
+    <div class="step" data-step="4">
+      <div class="wl big f" style="--d:.1s; --t:.8s" data-at="-700 -470"><span class="tex">d = {?}</span></div>
     </div>
   </section>
 
-  <!-- 3. Inside the puck: Darcy -->
-  <section class="slide" data-scene="puck">
+  <!-- 3. Inside the puck: Darcy, then the flow out -->
+  <section class="slide" data-scene="puck" data-steps="3">
     <aside class="say"><p>Espresso is just water going through a porous medium. Darcy: <span class="tex">u = -\frac{k}{\mu}\frac{dp}{dz}</span>, with <span class="tex">k</span> permeability, <span class="tex">\mu</span> viscosity, <span class="tex">p</span> pressure. Flow out is <span class="tex">Q = uA</span>.</p></aside>
-    <div class="block formula b d2" style="left:260px; top:110px; width:1000px; font-size:60px; text-align:center;"><span class="tex" data-display>u = -\frac{{k}}{{\mu}}\,\frac{{dp}}{{dz}}</span></div>
+    <div class="step" data-step="2"><div class="block formula f" style="--d:.1s; left:260px; top:110px; width:1000px; font-size:60px; text-align:center;"><span class="tex" data-display>u = -\frac{{k}}{{\mu}}\,\frac{{dp}}{{dz}}</span></div></div>
+    <div class="step" data-step="3"><div class="block formula f" style="--d:.1s; left:1250px; top:120px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>Q = uA</span></div></div>
   </section>
 
   <!-- 4. It's homework 1 -->
-  <section class="slide" data-scene="rod">
+  <section class="slide" data-scene="rod" data-steps="2">
     <aside class="say"><p>Water in equals water out, so <span class="tex">\frac{du}{dz} = 0</span>. That turns Darcy into pure diffusion, the same equation as heating an insulated rod. It's our first homework.</p></aside>
     <!-- the puck stays put and becomes the rod: grains melt into solid, pressure turns into temperature -->
     <div class="block formula" style="left:140px; top:490px; font-size:64px; width:900px;">
-      <div class="b d2"><div class="gone" style="--d:1.6s; --t:2s; position:absolute; left:0; right:0;"><span class="tex" data-display>\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right)=0</span></div></div>
-      <div class="f" style="--d:1.6s; --t:2s;"><span class="tex" data-display>\frac{d}{dx}\left(k\,\frac{dT}{dx}\right)=0</span></div>
+      <div data-until="2" style="position:absolute; left:0; right:0; transition-duration:1s;"><div class="f" style="--d:.9s"><span class="tex" data-display>\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right)=0</span></div></div>
+      <div class="step" data-step="2"><div class="f" style="--d:.4s; --t:1.4s;"><span class="tex" data-display>\frac{d}{dx}\left(k\,\frac{dT}{dx}\right)=0</span></div></div>
     </div>
     <svg class="ill" viewBox="0 0 1920 1080">
       <defs>
@@ -304,30 +313,33 @@
         <linearGradient id="rodT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0785a"/><stop offset=".5" stop-color="#a08890"/><stop offset="1" stop-color="#7fb3d5"/></linearGradient>
       </defs>
       <!-- water in = water out: the same arrow enters the top and leaves the bottom -->
-      <g class="gone" style="--d:1.6s; --t:1.2s" stroke="#bfe6ff" stroke-width="6" stroke-linecap="round" fill="none">
-        <g class="f" style="--d:.4s"><path d="M1340 200 L1340 300 M1318 278 L1340 300 L1362 278"/></g>
-        <g class="f" style="--d:.9s"><path d="M1340 900 L1340 1000 M1318 978 L1340 1000 L1362 978"/></g>
+      <g data-until="2" stroke="#bfe6ff" stroke-width="6" stroke-linecap="round" fill="none">
+        <g class="f" style="--d:.2s"><path d="M1340 200 L1340 300 M1318 278 L1340 300 L1362 278"/></g>
+        <g class="f" style="--d:.5s"><path d="M1340 900 L1340 1000 M1318 978 L1340 1000 L1362 978"/></g>
       </g>
-      <g class="f" style="--d:3.4s; --t:1s"><rect x="1222" y="340" width="34" height="520" fill="url(#hatch)" rx="6"/><rect x="1424" y="340" width="34" height="520" fill="url(#hatch)" rx="6"/></g>
-      <rect class="gone" style="--d:1.6s; --t:2s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#grainsP)"/>
-      <rect class="gone" style="--d:1.6s; --t:2s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#rodP)"/>
-      <rect class="f" style="--d:1.6s; --t:2s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#rodT)"/>
+      <g class="step" data-step="2"><g class="f" style="--d:1.4s; --t:1s"><rect x="1222" y="340" width="34" height="520" fill="url(#hatch)" rx="6"/><rect x="1424" y="340" width="34" height="520" fill="url(#hatch)" rx="6"/></g></g>
+      <rect data-until="2" style="transition-duration:1.6s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#grainsP)"/>
+      <rect data-until="2" style="transition-duration:1.6s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#rodP)"/>
+      <g class="step" data-step="2"><rect class="f" style="--d:0s; --t:1.6s" x="1260" y="340" width="160" height="520" rx="10" fill="url(#rodT)"/></g>
       <rect x="1260" y="340" width="160" height="520" rx="10" fill="none" stroke="#c3c8ce" stroke-width="6"/>
-      <g class="f" style="--d:3.4s; --t:1s">
+      <g class="step" data-step="2"><g class="f" style="--d:1.4s; --t:1s">
         <rect x="1260" y="318" width="160" height="18" fill="#e0785a" rx="4"/>
         <rect x="1260" y="864" width="160" height="18" fill="#7fb3d5" rx="4"/>
-      </g>
+      </g></g>
     </svg>
-    <div class="lab gone" style="--d:1.6s; --t:1.2s; left:1475px; top:322px;"><span class="tex">p = \Delta p</span></div>
-    <div class="lab m gone" style="--d:1.6s; --t:1.2s; left:1475px; top:842px;"><span class="tex">p = 0</span></div>
-    <div class="lab f" style="--d:2.4s; --t:1.2s; left:1475px; top:322px;"><span class="tex">T_\text{hot}</span></div>
-    <div class="lab f" style="--d:2.4s; --t:1.2s; left:1475px; top:842px;"><span class="tex">T_\text{cold}</span></div>
+    <div data-until="2">
+      <div class="lab" style="left:1475px; top:322px;"><span class="tex">p = \Delta p</span></div>
+      <div class="lab m" style="left:1475px; top:842px;"><span class="tex">p = 0</span></div>
+    </div>
+    <div class="step" data-step="2">
+      <div class="lab f" style="--d:.8s; --t:1.2s; left:1475px; top:322px;"><span class="tex">T_\text{hot}</span></div>
+      <div class="lab f" style="--d:.8s; --t:1.2s; left:1475px; top:842px;"><span class="tex">T_\text{cold}</span></div>
+    </div>
   </section>
 
   <!-- 5. Solver vs exact -->
-  <section class="slide" data-scene="solver">
+  <section class="slide" data-scene="solver" data-steps="2">
     <aside class="say"><p>Of course, I rushed into the solver: discretized it, solved for <span class="tex">p(z)</span> with my FVM code. Silly me, the exact solution is a straight line, <span class="tex">u = -\frac{k\,\Delta p}{\mu H}</span>. At least the solver agrees with it, which checks the code.</p></aside>
-    <div class="block formula f" style="--d:2.9s; left:140px; top:470px; width:760px; font-size:64px; text-align:center;"><span class="tex" data-display>u = -\frac{k\,\Delta p}{\mu H}</span></div>
     <svg class="ill" viewBox="0 0 1920 1080">
       <g fill="#3a2a20" stroke="#c3c8ce" stroke-width="2">
         <rect class="a" style="--d:.5s"  x="1010" y="720" width="110" height="60"/>
@@ -350,8 +362,9 @@
         <circle class="a" style="--d:1.8s" cx="1610" cy="390" r="11"/>
         <circle class="a" style="--d:1.9s" cx="1670" cy="330" r="11"/>
       </g>
-      <path class="draw" style="--d:2.2s; --t:1.1s" pathLength="1" d="M1220 780 L1700 300" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="step" data-step="2"><path class="draw" style="--d:.1s; --t:1.1s" pathLength="1" d="M1220 780 L1700 300" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     </svg>
+    <div class="step" data-step="2"><div class="block formula f" style="--d:.9s; left:140px; top:470px; width:760px; font-size:64px; text-align:center;"><span class="tex" data-display>u = -\frac{k\,\Delta p}{\mu H}</span></div></div>
     <div class="lab m f" style="--d:.6s; left:1190px; top:220px;"><span class="tex">z</span></div>
     <div class="lab m f" style="--d:.6s; left:1775px; top:760px;"><span class="tex">p</span></div>
     <div class="lab m f" style="--d:.6s; left:1210px; top:795px;">0</div>
@@ -360,22 +373,54 @@
   </section>
 
   <!-- 6. Grind size: three beds -->
-  <section class="slide" data-scene="beds">
-    <aside class="say"><p>Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So <span class="tex">k \propto d^2</span>.</p></aside>
-    <div class="block formula b d2" style="left:0; right:0; top:120px; font-size:64px; text-align:center;"><span class="tex" data-display>k \propto d^2</span></div>
+  <section class="slide" data-scene="beds" data-steps="2">
+    <aside class="say"><p>Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So <span class="tex">k \propto d^2</span>, and I call the constant <span class="tex">C</span>.</p></aside>
+    <div class="step" data-step="2"><div class="block formula f" style="--d:.1s; left:0; right:0; top:120px; font-size:64px; text-align:center;"><span class="tex" data-display>k = C d^2</span></div></div>
   </section>
 
-  <!-- 7. Divide the two shots, then height follows the dose -->
-  <section class="slide" data-scene="divide" data-steps="2">
-    <aside class="say"><p>Divide the two shots. Same machine, basket, water, bean and tamp, so everything else cancels. Height follows the dose: same tamp, same bulk density. So the grind ratio is just the scale and the timer.</p></aside>
-    <div class="until2">
-      <div class="block formula" style="left:0; right:0; top:150px; font-size:58px; text-align:center;">
-        <div class="b d2"><span class="tex" data-display>\frac{\O{r_1 m_1}}{\x{c1}{\rho}\,\O{\Delta t_1}} = \frac{\x{c2}{C}\,\O{d_1^2}\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,\O{H_1}}</span></div>
-        <div class="b d3" style="margin-top:24px;"><span class="tex" data-display>\frac{r m}{\x{c1}{\rho}\,\Delta t} = \frac{\x{c2}{C}\,d^2\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,H}</span></div>
-      </div>
-      <div class="block formula a" style="--d:4.8s; left:0; right:0; top:700px; font-size:58px; text-align:center;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \sqrt{\frac{(r m/\O{r_1 m_1})\,(H/\O{H_1})}{\Delta t/\O{\Delta t_1}}}</span></div>
+  <!-- 7. Put the pieces together, one substitution per tap. Terms tagged \mv{name}{..} glide
+       from where they were in the last step to where they are in this one. -->
+  <section class="slide" data-scene="combine" data-steps="10">
+    <aside class="say"><p>Now put the pieces together. Flow out <span class="tex">Q = uA</span>, Darcy across the puck, the minus sign is just direction, and <span class="tex">k = Cd^2</span>. Put <span class="tex">k</span> into <span class="tex">u</span>, then <span class="tex">u</span> into <span class="tex">Q</span>.</p><p>From the cup, <span class="tex">Q</span> is volume out over time, <span class="tex">\frac{rm}{\rho\,\Delta t}</span>. Set them equal. Write it for the test shot too, and divide: same machine, basket, water, bean and tamp, so <span class="tex">\rho</span>, <span class="tex">C</span>, <span class="tex">\Delta p</span>, <span class="tex">A</span> and <span class="tex">\mu</span> cancel.</p><p>Height follows the dose: same tamp, same bulk density. So the grind ratio is just the scale and the timer.</p></aside>
+    <!-- tap 1: the three pieces -->
+    <div class="step" data-step="1" data-until="2">
+      <div class="block formula f" style="--d:.1s; left:100px; top:200px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{Q}{Q} = \mv{u1}{u}\,\mv{A}{A}</span></div>
+      <div class="block formula f" style="--d:.5s; left:680px; top:200px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{u2}{u} = \frac{\mv{k2}{k}\,\mv{dp}{\Delta p}}{\mv{den}{\mu H}}</span></div>
+      <div class="block formula f" style="--d:.9s; left:1260px; top:200px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{k3}{k} = \mv{cd}{C d^2}</span></div>
     </div>
-    <div class="step" data-step="2">
+    <!-- tap 2: k into u -->
+    <div class="step" data-step="2" data-until="3">
+      <div class="block formula" style=" left:100px; top:200px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{Q}{Q} = \mv{u1}{u}\,\mv{A}{A}</span></div>
+      <div class="block formula" style=" left:680px; top:200px; width:560px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{u2}{u} = \frac{\mv{cd}{C d^2}\,\mv{dp}{\Delta p}}{\mv{den}{\mu H}}</span></div>
+    </div>
+    <!-- tap 3: u into Q -->
+    <div class="step" data-step="3" data-until="5">
+      <div class="block formula" style=" left:0; right:0; top:200px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{Q}{Q} = \frac{\mv{cd}{C d^2}\,\mv{dp}{\Delta p}\,\mv{A}{A}}{\mv{den}{\mu H}}</span></div>
+    </div>
+    <!-- tap 4: the cup side -->
+    <div class="step" data-step="4" data-until="5">
+      <div class="block formula f" style="--d:.1s; left:0; right:0; top:480px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{Q2}{Q} = \frac{V}{\Delta t} = \mv{cup}{\frac{r m}{\rho\,\Delta t}}</span></div>
+    </div>
+    <!-- tap 5: equal -->
+    <div class="step" data-step="5" data-until="6">
+      <div class="block formula" style=" left:0; right:0; top:340px; font-size:60px; text-align:center;"><span class="tex" data-display>\mv{cup}{\frac{r m}{\rho\,\Delta t}} = \frac{\mv{cd}{C d^2}\,\mv{dp}{\Delta p}\,\mv{A}{A}}{\mv{den}{\mu H}}</span></div>
+    </div>
+    <!-- tap 6: the same for the test shot, above -->
+    <div class="step" data-step="6" data-until="7">
+      <div class="block formula f" style="--d:.2s; left:0; right:0; top:150px; font-size:58px; text-align:center;"><span class="tex" data-display>\frac{\O{r_1 m_1}}{\rho\,\O{\Delta t_1}} = \frac{C\,\O{d_1^2}\,\Delta p\,A}{\mu\,\O{H_1}}</span></div>
+      <div class="block formula" style=" left:0; right:0; top:340px; font-size:58px; text-align:center;"><span class="tex" data-display>\mv{cup}{\frac{r m}{\rho\,\Delta t}} = \frac{\mv{cd}{C d^2}\,\mv{dp}{\Delta p}\,\mv{A}{A}}{\mv{den}{\mu H}}</span></div>
+    </div>
+    <!-- tap 7: divide, and the shared terms cancel -->
+    <div class="step" data-step="7" data-until="9">
+      <div class="block formula" style=" left:0; right:0; top:150px; font-size:58px; text-align:center;"><span class="tex" data-display>\frac{\O{r_1 m_1}}{\x{c1}{\rho}\,\O{\Delta t_1}} = \frac{\x{c2}{C}\,\O{d_1^2}\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,\O{H_1}}</span></div>
+      <div class="block formula" style=" left:0; right:0; top:340px; font-size:58px; text-align:center;"><span class="tex" data-display>\frac{r m}{\x{c1}{\rho}\,\Delta t} = \frac{\x{c2}{C}\,d^2\,\x{c3}{\Delta p}\,\x{c4}{A}}{\x{c5}{\mu}\,H}</span></div>
+    </div>
+    <!-- tap 8: what's left -->
+    <div class="step" data-step="8" data-until="9">
+      <div class="block formula a" style="--d:.1s; left:0; right:0; top:620px; font-size:58px; text-align:center;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \sqrt{\frac{(r m/\O{r_1 m_1})\,(H/\O{H_1})}{\Delta t/\O{\Delta t_1}}}</span></div>
+    </div>
+    <!-- tap 9: height follows the dose -->
+    <div class="step" data-step="9">
       <svg class="ill" viewBox="0 0 1920 1080">
         <g transform="translate(300,-80)">
           <g transform="translate(0,916)"><rect class="grow" style="--d:.5s" x="-124" y="-170" width="248" height="170" fill="url(#grainsP)"/></g>
@@ -388,15 +433,16 @@
       </svg>
       <div class="lab f" style="--d:.7s; left:300px; top:870px; transform:translateX(-50%);"><span class="tex">\O{{m_1}},\ \O{{H_1}}</span></div>
       <div class="lab f" style="--d:1.1s; left:680px; top:870px; transform:translateX(-50%);"><span class="tex">m,\ H</span></div>
-      <div class="block formula" style="left:960px; top:330px; width:860px; text-align:center;">
-        <div class="a" style="--d:1.5s; font-size:46px;"><span class="tex" data-display>\rho_\text{b} = \frac{m}{AH} = \frac{\O{m_1}}{A\,\O{H_1}} \implies \frac{H}{\O{H_1}} = \frac{m}{\O{m_1}}</span></div>
-        <div class="a" style="--d:2.5s; margin-top:50px; font-size:66px;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \frac{m}{\O{m_1}}\sqrt{\frac{r}{\O{r_1}}\,\frac{\O{\Delta t_1}}{\Delta t}}</span></div>
-      </div>
+      <div class="block formula a" style="--d:1.5s; left:960px; top:330px; width:860px; font-size:46px; text-align:center;"><span class="tex" data-display>\rho_\text{b} = \frac{m}{AH} = \frac{\O{m_1}}{A\,\O{H_1}} \implies \frac{H}{\O{H_1}} = \frac{m}{\O{m_1}}</span></div>
+    </div>
+    <!-- tap 10: the grind ratio -->
+    <div class="step" data-step="10">
+      <div class="block formula a" style="--d:.1s; left:960px; top:540px; width:860px; font-size:66px; text-align:center;"><span class="tex" data-display>\frac{d}{\O{d_1}} = \frac{m}{\O{m_1}}\sqrt{\frac{r}{\O{r_1}}\,\frac{\O{\Delta t_1}}{\Delta t}}</span></div>
     </div>
   </section>
 
   <!-- 8. The dial isn't d -->
-  <section class="slide" data-scene="dial">
+  <section class="slide" data-scene="dial" data-steps="3">
     <aside class="say"><p>The gap between the burrs sets the grind size. But zero on the dial isn't <span class="tex">d = 0</span>. That's wherever the burrs touch, <span class="tex">s_0</span>. Define the flow size <span class="tex">x</span>, read off the scale and the timer. Then <span class="tex">s - s_0 = Kx</span>. Two unknowns, so two calibration shots.</p></aside>
     <svg class="ill" viewBox="0 0 1920 1080">
       <g transform="translate(-660,0)">
@@ -404,18 +450,18 @@
           <path d="M1060 400 L1640 400 L1640 520 L1620 540 L1600 520 L1580 540 L1560 520 L1540 540 L1520 520 L1500 540 L1480 520 L1460 540 L1440 520 L1420 540 L1400 520 L1380 540 L1360 520 L1340 540 L1320 520 L1300 540 L1280 520 L1260 540 L1240 520 L1220 540 L1200 520 L1180 540 L1160 520 L1140 540 L1120 520 L1100 540 L1080 520 L1060 540 Z" fill="#c3c8ce"/>
         </g>
         <path d="M1060 780 L1640 780 L1640 640 L1620 620 L1600 640 L1580 620 L1560 640 L1540 620 L1520 640 L1500 620 L1480 640 L1460 620 L1440 640 L1420 620 L1400 640 L1380 620 L1360 640 L1340 620 L1320 640 L1300 620 L1280 640 L1260 620 L1240 640 L1220 620 L1200 640 L1180 620 L1160 640 L1140 620 L1120 640 L1100 620 L1080 640 L1060 620 Z" fill="#9aa1a9"/>
-        <g class="gone" style="--d:1.2s" stroke="#bfe6ff" stroke-width="3" fill="none"><path d="M1700 540 L1700 620"/><path d="M1688 552 L1700 540 L1712 552 M1688 608 L1700 620 L1712 608"/></g>
+        <g data-until="2" stroke="#bfe6ff" stroke-width="3" fill="none"><g class="f" style="--d:.3s"><path d="M1700 540 L1700 620"/><path d="M1688 552 L1700 540 L1712 552 M1688 608 L1700 620 L1712 608"/></g></g>
       </g>
     </svg>
-    <div class="lab gone" style="--d:1.2s; left:1065px; top:558px; color:var(--water)"><span class="tex">d</span></div>
-    <div class="lab f" style="--d:2.6s; left:690px; top:830px; transform:translateX(-50%);"><span class="tex">d = 0 \iff s = s_0</span></div>
-    <div class="block formula f" style="--d:3.2s; left:1160px; top:420px; width:700px; font-size:56px; text-align:center;"><span class="tex" data-display>s - s_0 = K x</span><div style="margin-top:30px; font-size:46px;"><span class="tex" data-display>x := m\sqrt{r/\Delta t}</span></div></div>
+    <div data-until="2"><div class="lab f" style="--d:.3s; left:1065px; top:558px; color:var(--water)"><span class="tex">d</span></div></div>
+    <div class="step" data-step="2"><div class="lab f" style="--d:1.4s; left:690px; top:830px; transform:translateX(-50%);"><span class="tex">d = 0 \iff s = s_0</span></div></div>
+    <div class="step" data-step="3"><div class="block formula f" style="--d:.1s; left:1160px; top:420px; width:700px; font-size:56px; text-align:center;"><span class="tex" data-display>s - s_0 = K x</span><div style="margin-top:30px; font-size:46px;"><span class="tex" data-display>x := m\sqrt{r/\Delta t}</span></div></div></div>
   </section>
 
   <!-- 9. Two calibration shots, one line -->
   <section class="slide" data-scene="calib" data-steps="3">
     <aside class="say"><p>Two shots, one coarse, one fine. Same speed on both clips: the fine one is still dripping long after the coarse one is done. Each becomes a point. The line through them hits zero where the burrs touch, and the target sits at 12.4. The app's solver and the closed form agree.</p></aside>
-    <div class="until2">
+    <div data-until="2">
       <!-- both at the same speed, each started near its button press, so the comparison is fair -->
       <figure class="vid" data-src="videos/cal10.mp4" data-start="0" data-rate="6" style="left:100px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 10</span></span></figure>
       <figure class="vid" data-src="videos/cal186.mp4" data-start="0" data-rate="6" style="left:980px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
@@ -469,25 +515,27 @@
   </section>
 
   <!-- 11. The clue: same flow rate -->
-  <section class="slide" data-scene="clue">
+  <section class="slide" data-scene="clue" data-steps="2">
     <aside class="say"><p>Here's the clue. Different settings, different doses, but the same flow rate, to within a few percent. And both streams shook. If the puck were setting the flow, a finer setting would have slowed it down. It didn't. Something else was setting the flow.</p></aside>
     <!-- each clip stops mid-stream -->
     <figure class="vid b d1" data-src="videos/cal186.mp4" data-start="5" data-end="9.5" data-rate="2" style="left:100px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
     <figure class="vid b d2" data-src="videos/shot124.mp4" data-start="3.5" data-end="8" data-rate="2" style="left:980px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
     <!-- out over time, g/s, at 110 px per g/s -->
-    <svg class="ill" viewBox="0 0 1920 1080">
-      <rect class="growx" style="--d:2.4s" x="420" y="650" width="684" height="44" rx="6" fill="#d9a066"/>
-      <rect class="growx" style="--d:2.6s" x="420" y="750" width="660" height="44" rx="6" fill="#d9a066"/>
-      <rect class="growx" style="--d:2.8s" x="420" y="850" width="31" height="44" rx="6" fill="#d9a066"/>
-      <path class="f" style="--d:2.2s" d="M420 630 L420 914" stroke="rgba(243,233,220,.5)" stroke-width="2"/>
-    </svg>
-    <div class="lab a" style="--d:2.2s; left:220px; top:652px;"><span class="tex">s = 18.6</span></div>
-    <div class="lab a" style="--d:2.4s; left:220px; top:752px;"><span class="tex">s = 12.4</span></div>
-    <div class="lab m a" style="--d:2.6s; left:220px; top:852px;"><span class="tex">s = 10</span></div>
-    <div class="lab f" style="--d:3.4s; left:1130px; top:652px;"><span class="tex">6.2\,\text{g/s}</span></div>
-    <div class="lab f" style="--d:3.6s; left:1106px; top:752px;"><span class="tex">6.0\,\text{g/s}</span></div>
-    <div class="lab m f" style="--d:3.8s; left:476px; top:852px;"><span class="tex">0.3\,\text{g/s}</span></div>
-    <div class="lab m f" style="--d:2.2s; left:440px; top:588px; font-size:34px;"><span class="tex">rm/\Delta t</span></div>
+    <div class="step" data-step="2">
+      <svg class="ill" viewBox="0 0 1920 1080">
+        <rect class="growx" style="--d:.3s" x="420" y="650" width="684" height="44" rx="6" fill="#d9a066"/>
+        <rect class="growx" style="--d:.5s" x="420" y="750" width="660" height="44" rx="6" fill="#d9a066"/>
+        <rect class="growx" style="--d:.7s" x="420" y="850" width="31" height="44" rx="6" fill="#d9a066"/>
+        <path class="f" style="--d:.1s" d="M420 630 L420 914" stroke="rgba(243,233,220,.5)" stroke-width="2"/>
+      </svg>
+      <div class="lab a" style="--d:.1s; left:220px; top:652px;"><span class="tex">s = 18.6</span></div>
+      <div class="lab a" style="--d:.3s; left:220px; top:752px;"><span class="tex">s = 12.4</span></div>
+      <div class="lab m a" style="--d:.5s; left:220px; top:852px;"><span class="tex">s = 10</span></div>
+      <div class="lab f" style="--d:1.3s; left:1130px; top:652px;"><span class="tex">6.2\,\text{g/s}</span></div>
+      <div class="lab f" style="--d:1.5s; left:1106px; top:752px;"><span class="tex">6.0\,\text{g/s}</span></div>
+      <div class="lab m f" style="--d:1.7s; left:476px; top:852px;"><span class="tex">0.3\,\text{g/s}</span></div>
+      <div class="lab m f" style="--d:.1s; left:440px; top:588px; font-size:34px;"><span class="tex">rm/\Delta t</span></div>
+    </div>
   </section>
 
   <!-- 12. Two resistances in a row -->
@@ -513,7 +561,7 @@
         <path d="M660 380 L1760 380 M660 440 L1760 440 M780 610 L1760 610 M780 720 L1000 720"/>
       </g>
       <path class="f" style="--d:.5s" d="M1000 200 L1000 720 L1780 720" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
-      <g class="until2">
+      <g data-until="2">
         <path class="draw" style="--d:.9s; --t:1.6s" pathLength="1" d="M1700 250 L1700 380 L1640 440 L1640 610 L1000 720" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linejoin="round"/>
         <path class="f" style="--d:2.4s" d="M1000 790 L1640 790" stroke="#bfe6ff" stroke-width="3" marker-start="url(#headW)" marker-end="url(#headW)"/>
         <path class="f" style="--d:1.2s" d="M560 740 L560 800" stroke="#bfe6ff" stroke-width="4" marker-end="url(#headW)"/>
@@ -530,7 +578,7 @@
     <div class="lab m f" style="--d:.5s; left:1000px; top:735px; transform:translateX(-50%);">0</div>
     <div class="lab m f" style="--d:.5s; left:1700px; top:735px; transform:translateX(-50%);"><span class="tex">p_\text{pump}</span></div>
     <div class="lab m f" style="--d:.5s; left:1795px; top:700px;"><span class="tex">p</span></div>
-    <div class="until2"><div class="lab w f c" style="--d:2.4s; left:1320px; top:805px;"><span class="tex">\Delta p</span></div></div>
+    <div data-until="2"><div class="lab w f c" style="--d:2.4s; left:1320px; top:805px;"><span class="tex">\Delta p</span></div></div>
     <div class="step" data-step="2">
       <div class="lab w f c" style="--d:1.8s; left:1055px; top:805px;"><span class="tex">\Delta p</span></div>
     </div>
@@ -661,7 +709,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- math: \O{..} marks test-shot values, \R{..} what breaks, \x{cN}{..} a term that cancels ----------
-  const macros = { '\\O': '\\textcolor{##d9a066}{#1}', '\\R': '\\textcolor{##e5484d}{#1}', '\\x': '\\htmlClass{cx #1}{#2}' };
+  const macros = { '\\O': '\\textcolor{##d9a066}{#1}', '\\R': '\\textcolor{##e5484d}{#1}', '\\x': '\\htmlClass{cx #1}{#2}', '\\mv': '\\htmlClass{mv mv-#1}{#2}' };
   document.querySelectorAll('.tex').forEach(el => katex.render(el.textContent, el, {
     displayMode: el.hasAttribute('data-display'), throwOnError: false, macros,
     trust: c => c.command === '\\htmlClass', strict: false,
@@ -930,15 +978,45 @@
 
   // ---------- navigation: each slide has data-steps (default 1); arrows walk the steps first ----------
   const progress = $('#progress');
-  slides.forEach(() => progress.appendChild(document.createElement('i')));
+  const bar = progress.appendChild(document.createElement('b'));
   const sayEl = $('#say');
   let idx = -1, step = 1, pourStart = Infinity;
   const steps = i => +(slides[i].dataset.steps || 1);
+  const TOTAL = slides.reduce((a, _, i) => a + steps(i), 0);
+  const stepsBefore = i => slides.slice(0, i).reduce((a, _, j) => a + steps(j), 0);
+  // where every tagged term sits on screen right now (skipping hidden and fading-out layers)
+  function moves(sl) {
+    const m = new Map();
+    sl.querySelectorAll('.mv').forEach(e => {
+      if (!e.getClientRects().length || e.closest('[data-until].out')) return;
+      const name = [...e.classList].find(c => c.startsWith('mv-'));
+      if (name) m.set(name, { r: e.getBoundingClientRect(), e });
+    });
+    return m;
+  }
+  // terms of the new step that existed in the last one glide over from where they were
+  function glide(sl, k, before) {
+    const sc = stage.getBoundingClientRect().width / W;
+    sl.querySelectorAll(`.step[data-step="${k}"] .mv`).forEach(e => {
+      const from = before.get([...e.classList].find(c => c.startsWith('mv-')));
+      if (!from) return;
+      // the old copy steps aside at once, so only the moving one is seen
+      from.e.style.visibility = 'hidden';
+      const r0 = from.r, r1 = e.getBoundingClientRect(), dx = (r0.left - r1.left) / sc, dy = (r0.top - r1.top) / sc;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: reduced ? 1 : 1000, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    });
+  }
   function setStep(k, instant) {
     const sl = slides[idx], prev = step;
+    sl.querySelectorAll('.mv').forEach(e => e.style.visibility = '');
+    const before = !instant && k === prev + 1 ? moves(sl) : null;
     step = k;
-    for (let j = 2; j <= 3; j++) sl.classList.toggle('st' + j, j <= k);
+    for (let j = 2; j <= 12; j++) sl.classList.toggle('st' + j, j <= k);
     sl.querySelectorAll('.step').forEach(e => e.classList.toggle('on', +e.dataset.step <= k));
+    sl.querySelectorAll('[data-until]').forEach(e => e.classList.toggle('out', k >= +e.dataset.until));
+    if (before) glide(sl, k, before);
+    bar.style.width = ((stepsBefore(idx) + k) / TOTAL * 100) + '%';
     if (k > prev) sl.querySelectorAll('.step').forEach(e => {
       if (+e.dataset.step > prev && +e.dataset.step <= k) e.querySelectorAll('video').forEach(startVideo);
     });
@@ -950,7 +1028,6 @@
     if (i === idx) return;
     idx = i;
     slides.forEach((s, j) => s.classList.toggle('on', j === i));
-    [...progress.children].forEach((d, j) => d.classList.toggle('on', j <= i));
     from = { ...cur }; to = flat(S[names[i]]); t0 = instant ? -1e9 : performance.now();
     step = 0; pourStart = Infinity;
     media(i);
@@ -958,7 +1035,8 @@
     sayEl.innerHTML = slides[i].querySelector('.say')?.innerHTML || '';
   }
   const next = () => step < steps(idx) ? setStep(step + 1) : go(idx + 1);
-  const back = () => step > 1 ? setStep(step - 1) : go(idx - 1);
+  // going back into a slide lands on its last step
+  const back = () => { if (step > 1) setStep(step - 1); else if (idx > 0) { go(idx - 1); setStep(steps(idx), true); } };
   addEventListener('keydown', e => {
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
