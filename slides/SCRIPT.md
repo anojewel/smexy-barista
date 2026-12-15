@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, then fourteen beats. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
+A title card, then eleven beats and a close. The ending is still open (see below). Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. At a slow pace, the whole talk runs about 9 minutes.
 
 ## What changed
 
@@ -55,7 +55,7 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 The clip freezes on its last frame.
 
-**Say.** "My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong."
+**Say.** "My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and what the miss tells me."
 
 **Rubric:** hook. It also promises the interpret and limitations beats. · about 25 s
 
@@ -143,49 +143,15 @@ A line draws through the two dots and extends down to the axis, where it marks $
 
 **Screen.** The plot stays. A hollow target circle pulses on the line at 12.4. **Hold for a beat: the audience should expect the shot to land there.** Then the `predict_12point4` clip plays in a box at left, at 4×. When it ends, its dot flies to the plot. It lands far to the right of the target, on top of the 18.6 dot, at nearly the same $x$. A dashed arrow from the target to the real dot shows the miss.
 
-**Say.** "So I pulled it at 12.4. Where should it land? Right here. Where did it land? On top of the coarse shot. Same flow, at a very different setting."
+**Say.** "So I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right: it ran much too fast."
 
 **Rubric:** verify, the honest kind · about 35 s
-
-## 11. The clue
-
-**Screen.** The 18.6 clip and the 12.4 clip, side by side, both freeze mid-stream. Under each, its flow rate fills in as a horizontal bar: espresso out over time. The two bars come out the same length. Beside them, the bar for setting 10 is a sliver. Both coarse streams shake visibly.
-
-**Say.** "Here's the clue. Different settings, different doses, but the same flow rate, to within a few percent. And both streams shook. If the puck were setting the flow, a finer setting would have slowed it down. It didn't. Something else was setting the flow."
-
-**Rubric:** interpret · about 35 s
-
-## 12. Two resistances in a row
-
-**Screen.** A schematic column: pump, pipe, a narrow hole (the **restrictor** every espresso machine has between the pump and the basket), pipe, then the basket with the puck. Beside it is the pressure profile, $p$ against height, lined up with the column. The pressure has to drop twice, across the hole and across the puck, and the two drops add up to the pump pressure.
-
-- **Step 1, fine puck:** the profile barely moves at the hole, then falls steeply through the puck. The $\Delta p$ arrow under the axis spans almost the whole pump pressure. That's Darcy's assumption, and it holds. The outlet arrow is thin.
-- **Step 2, coarse puck:** the grains grow coarser in place. The profile redraws: most of the pressure drop now happens at the hole (a red arrow marks it), and only a small $\Delta p$ is left across the puck. The outlet arrow gets thick.
-
-**Say.** "It's like two kinks in a garden hose: the tighter kink decides the flow. Every machine has a tiny hole before the basket. With a fine puck, the puck is the tight kink: nearly all the pressure drops across it, and Darcy works. With a coarse puck, the hole is the tight kink. Most of the pressure is lost before the coffee even sees it. My $\Delta p$ wasn't the pump pressure anymore."
-
-**Rubric:** interpret (a physical mechanism, tied to the model's own assumption) · about 50 s
-
-## 13. Where the model holds
-
-**Screen.** The $s$ against $x$ plot from beat 9 comes back, with the calibration line dimmed. Since $x = \sqrt{m \rho Q}$, a ceiling on $Q$ is a ceiling on $x$ for a given dose.
-
-- **Step 1:** a vertical wall draws at the largest $x$ the machine allows, labelled $Q_\text{max}$. Shot 3 (red) sits on it at 12.4, and the 18.6 dot is on it too. A dashed arrow from the 18.6 dot points further right with a "?": Darcy would have put it out there, but nobody knows where. A blue band grows on the target's column, from 10 up to 12.4. That band is the only honest claim.
-- **Step 2:** the $x$ axis shades into three regions. The low end is the dribble, with drip marks; the setting-10 shot sits inside it. The middle is where Darcy holds, labelled with Darcy's law. The wall end is where the machine sets the flow.
-- **Step 3:** a panel slides over the left side. Two calibration points sit close together. One jitters slightly, the line through both pivots, and $s_0$, where the line meets the axis, swings wildly. Under it: $s_0 = \frac{s_1 x_2 - s_2 x_1}{x_2 - x_1}$, with $x_2 - x_1$ in red.
-
-**Say.**
-- **Step 1:** "So the coarse shots hit a wall: past it, turning the dial coarser doesn't make the shot any faster. The 18.6 shot sat on that wall, so it bent my line. Darcy would have put it further out. All I can honestly say is the right setting is between 10 and 12.4."
-- **Step 2:** "So the model has a window. Too fine, and the shot dribbles: fines clog it, and the flow isn't steady like I assumed. My setting-10 shot was already there. Too coarse, and the machine sets the flow. Both calibration shots have to land in the middle."
-- **Step 3:** "And not too close together: $s_0$ divides by $x_2 - x_1$, so two similar shots turn noise into a wild zero."
-
-**Rubric:** limitations, discussed critically, with the equation that shows why · about 70 s
 
 ## 14. Close
 
 **Screen.** The last frame of the 12.4 clip, dimmed. Over it is the grinder dial as a ruler from 8 to 20. The two calibration settings, 10 and 18.6, show as dots, and 12.4 as a red dot. A blue band fills in from 10 to 12.4. The repo link sits at the bottom.
 
-**Say.** "The solver was right about the puck. It was wrong about the machine. One water test, measuring the most the machine can push with no coffee in, would have told me which shots to trust."
+**Say.** "It missed, but it pointed the right way: 10 was too slow and 12.4 too fast, so the setting I want is in between."
 
 **Rubric:** interpret and limitations, as a takeaway · about 20 s
 

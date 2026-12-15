@@ -240,7 +240,6 @@
       <marker id="headW" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#bfe6ff"/></marker>
       <marker id="headR" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e5484d"/></marker>
       <marker id="headC" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3e9dc"/></marker>
-      <clipPath id="condClip"><rect x="162" y="160" width="618" height="538"/></clipPath>
     </defs>
   </svg>
 
@@ -260,7 +259,7 @@
 
   <!-- 1. Cold open: the miss -->
   <section class="slide" data-scene="open" data-steps="2">
-    <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong.</p></aside>
+    <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and what the miss tells me.</p></aside>
     <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-clock="7.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
     <div class="step" data-step="2">
       <div class="card a" style="--d:.1s; left:1290px; top:90px; width:540px;">
@@ -500,7 +499,7 @@
 
   <!-- 10. Shot three, at 12.4 -->
   <section class="slide" data-scene="shot3" data-steps="2">
-    <aside class="say"><p>So I pulled it at 12.4. Where should it land? Right here. Where did it land? On top of the coarse shot. Same flow, at a very different setting.</p></aside>
+    <aside class="say"><p>So I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right: it ran much too fast.</p></aside>
     <div class="plot"></div>
     <svg class="ill" viewBox="0 0 1920 1080">
       <circle class="pulse" cx="1207" cy="575" r="22" fill="none" stroke="#bfe6ff" stroke-width="4"/>
@@ -518,121 +517,9 @@
     </div>
   </section>
 
-  <!-- 11. The clue: same flow rate -->
-  <section class="slide" data-scene="clue" data-steps="2">
-    <aside class="say"><p>Here's the clue. Different settings, different doses, but the same flow rate, to within a few percent. And both streams shook. If the puck were setting the flow, a finer setting would have slowed it down. It didn't. Something else was setting the flow.</p></aside>
-    <!-- each clip stops mid-stream -->
-    <figure class="vid b d1" data-src="videos/cal186.mp4" data-start="5" data-clock="-2.4" data-end="9.5" data-rate="2" style="left:100px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 18.6</span></span></figure>
-    <figure class="vid b d2" data-src="videos/shot124.mp4" data-start="3.5" data-clock="7.5" data-end="8" data-rate="2" style="left:980px; top:90px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 12.4</span></span></figure>
-    <!-- out over time, g/s, at 110 px per g/s -->
-    <div class="step" data-step="2">
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <rect class="growx" style="--d:.3s" x="420" y="650" width="684" height="44" rx="6" fill="#d9a066"/>
-        <rect class="growx" style="--d:.5s" x="420" y="750" width="660" height="44" rx="6" fill="#d9a066"/>
-        <rect class="growx" style="--d:.7s" x="420" y="850" width="31" height="44" rx="6" fill="#d9a066"/>
-        <path class="f" style="--d:.1s" d="M420 630 L420 914" stroke="rgba(243,233,220,.5)" stroke-width="2"/>
-      </svg>
-      <div class="lab a" style="--d:.1s; left:220px; top:652px;"><span class="tex">s = 18.6</span></div>
-      <div class="lab a" style="--d:.3s; left:220px; top:752px;"><span class="tex">s = 12.4</span></div>
-      <div class="lab m a" style="--d:.5s; left:220px; top:852px;"><span class="tex">s = 10</span></div>
-      <div class="lab f" style="--d:1.3s; left:1130px; top:652px;"><span class="tex">6.2\,\text{g/s}</span></div>
-      <div class="lab f" style="--d:1.5s; left:1106px; top:752px;"><span class="tex">6.0\,\text{g/s}</span></div>
-      <div class="lab m f" style="--d:1.7s; left:476px; top:852px;"><span class="tex">0.3\,\text{g/s}</span></div>
-      <div class="lab m f" style="--d:.1s; left:440px; top:588px; font-size:34px;"><span class="tex">rm/\Delta t</span></div>
-    </div>
-  </section>
-
-  <!-- 12. Two resistances in a row -->
-  <section class="slide" data-scene="series" data-steps="2">
-    <aside class="say"><p>It's like two kinks in a garden hose: the tighter kink decides the flow. Every machine has a tiny hole before the basket. With a fine puck, the puck is the tight kink: nearly all the pressure drops across it, and Darcy works. With a coarse puck, the hole is the tight kink. Most of the pressure is lost before the coffee even sees it. My <span class="tex">\Delta p</span> wasn't the pump pressure anymore.</p></aside>
-    <svg class="ill" viewBox="0 0 1920 1080">
-      <!-- pump, pipe, restrictor, pipe, basket with the puck: schematic, the basket in 58 mm proportions -->
-      <g class="f" style="--d:.2s">
-        <rect x="470" y="170" width="180" height="80" rx="10" fill="#3a2c23" stroke="#c3c8ce" stroke-width="3"/>
-        <rect x="545" y="250" width="30" height="130" fill="#bfe6ff" fill-opacity=".3"/>
-        <path d="M545 250 L545 380 M575 250 L575 380" stroke="#c3c8ce" stroke-width="3"/>
-        <rect x="470" y="380" width="82" height="60" fill="url(#hatch)"/>
-        <rect x="568" y="380" width="82" height="60" fill="url(#hatch)"/>
-        <rect x="552" y="380" width="16" height="60" fill="#bfe6ff" fill-opacity=".3"/>
-        <rect x="545" y="440" width="30" height="150" fill="#bfe6ff" fill-opacity=".3"/>
-        <path d="M545 440 L545 590 M575 440 L575 590" stroke="#c3c8ce" stroke-width="3"/>
-        <rect x="350" y="590" width="420" height="20" fill="#bfe6ff" fill-opacity=".3"/>
-        <path d="M346 586 L346 724 L774 724 L774 586" stroke="#c3c8ce" stroke-width="6" fill="none"/>
-      </g>
-      <rect class="f" style="--d:.2s" x="350" y="610" width="420" height="110" fill="url(#grainsF)"/>
-      <!-- guides from the column to the pressure profile -->
-      <g class="f" style="--d:.5s" stroke="rgba(243,233,220,.16)" stroke-width="2" stroke-dasharray="6 10">
-        <path d="M660 380 L1760 380 M660 440 L1760 440 M780 610 L1760 610 M780 720 L1000 720"/>
-      </g>
-      <path class="f" style="--d:.5s" d="M1000 200 L1000 720 L1780 720" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
-      <g data-until="2">
-        <path class="draw" style="--d:.9s; --t:1.6s" pathLength="1" d="M1700 250 L1700 380 L1640 440 L1640 610 L1000 720" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linejoin="round"/>
-        <path class="f" style="--d:2.4s" d="M1000 790 L1640 790" stroke="#bfe6ff" stroke-width="3" marker-start="url(#headW)" marker-end="url(#headW)"/>
-        <path class="f" style="--d:1.2s" d="M560 740 L560 800" stroke="#bfe6ff" stroke-width="4" marker-end="url(#headW)"/>
-      </g>
-      <g class="step" data-step="2">
-        <rect class="f" style="--d:0s; --t:1s" x="350" y="610" width="420" height="110" fill="url(#grainsC)"/>
-        <path class="draw" style="--d:.5s; --t:1.4s" pathLength="1" d="M1700 250 L1700 380 L1110 440 L1110 610 L1000 720" stroke="#f3e9dc" stroke-width="5" fill="none" stroke-linejoin="round"/>
-        <path class="f" style="--d:1.8s" d="M1000 790 L1110 790" stroke="#bfe6ff" stroke-width="3" marker-start="url(#headW)" marker-end="url(#headW)"/>
-        <path class="f" style="--d:1.8s" d="M1120 410 L1690 410" stroke="#e5484d" stroke-width="3" marker-start="url(#headR)" marker-end="url(#headR)"/>
-        <path class="f" style="--d:.8s" d="M560 740 L560 820" stroke="#bfe6ff" stroke-width="14" marker-end="url(#headW)"/>
-      </g>
-    </svg>
-    <div class="lab m f" style="--d:.2s; left:310px; top:192px;"><span class="tex">p_\text{pump}</span></div>
-    <div class="lab m f" style="--d:.5s; left:1000px; top:735px; transform:translateX(-50%);">0</div>
-    <div class="lab m f" style="--d:.5s; left:1700px; top:735px; transform:translateX(-50%);"><span class="tex">p_\text{pump}</span></div>
-    <div class="lab m f" style="--d:.5s; left:1795px; top:700px;"><span class="tex">p</span></div>
-    <div data-until="2"><div class="lab w f c" style="--d:2.4s; left:1320px; top:805px;"><span class="tex">\Delta p</span></div></div>
-    <div class="step" data-step="2">
-      <div class="lab w f c" style="--d:1.8s; left:1055px; top:805px;"><span class="tex">\Delta p</span></div>
-    </div>
-  </section>
-
-  <!-- 13. Where the model holds -->
-  <section class="slide" data-scene="window" data-steps="3">
-    <aside class="say"><p>So the coarse shots hit a wall: past it, turning the dial coarser doesn't make the shot any faster. The 18.6 shot sat on that wall, so it bent my line. Darcy would have put it further out. All I can honestly say is the right setting is between 10 and 12.4.</p><p>So the model has a window. Too fine, and the shot dribbles: fines clog it, and the flow isn't steady like I assumed. My setting-10 shot was already there. Too coarse, and the machine sets the flow. Both calibration shots have to land in the middle.</p><p>And not too close together: <span class="tex">s_0</span> divides by <span class="tex">x_2 - x_1</span>, so two similar shots turn noise into a wild zero.</p></aside>
-    <div class="plot" data-dim></div>
-    <svg class="ill" viewBox="0 0 1920 1080">
-      <path class="draw" style="--d:.4s; --t:.9s" pathLength="1" d="M1607 880 L1607 190" stroke="#d9a066" stroke-width="4" fill="none"/>
-      <circle class="a" style="--d:1s" cx="1607" cy="573" r="14" fill="#e5484d"/>
-      <g class="f" style="--d:1.6s" stroke="#f3e9dc" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 8" fill="none">
-        <path d="M1622 275 L1745 275" marker-end="url(#headC)"/>
-      </g>
-      <text class="n f" style="--d:1.6s; font-size:40px" x="1765" y="288">?</text>
-      <rect class="grow" style="--d:2.4s" x="1193" y="573" width="28" height="115" rx="14" fill="#bfe6ff" fill-opacity=".55"/>
-    </svg>
-    <div class="lab o f c" style="--d:.8s; left:1607px; top:130px;"><span class="tex">Q_\text{max}</span></div>
-    <div class="step" data-step="2">
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <rect class="f" style="--d:.1s" x="902" y="170" width="208" height="708" fill="#e5484d" fill-opacity=".1"/>
-        <rect class="f" style="--d:.4s" x="1110" y="170" width="460" height="708" fill="#bfe6ff" fill-opacity=".07"/>
-        <rect class="f" style="--d:.7s" x="1570" y="170" width="210" height="708" fill="#d9a066" fill-opacity=".1"/>
-        <!-- stop-start drips -->
-        <g class="f" style="--d:.3s" fill="#a66833">
-          <path d="M970 215 q10 16 0 24 q-10 -8 0 -24 Z"/><path d="M1005 245 q10 16 0 24 q-10 -8 0 -24 Z"/><path d="M1040 205 q10 16 0 24 q-10 -8 0 -24 Z"/>
-        </g>
-      </svg>
-      <div class="lab f c" style="--d:.6s; left:1340px; top:195px; font-size:30px;"><span class="tex">u = -\frac{k}{\mu}\frac{dp}{dz}</span></div>
-    </div>
-    <div class="step" data-step="3">
-      <div class="panel f" style="--d:0s; left:100px; top:140px; width:700px; height:780px;"></div>
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <path class="f" style="--d:.1s" d="M160 160 L160 700 L780 700" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
-        <g class="f" style="--d:.3s" clip-path="url(#condClip)">
-          <path id="condLine" d="M160 673 L780 230" stroke="#f3e9dc" stroke-width="4" fill="none"/>
-        </g>
-        <circle class="f" style="--d:.3s" id="condS0" cx="160" cy="673" r="12" fill="#e5484d"/>
-        <circle class="f" style="--d:.3s" cx="470" cy="430" r="13" fill="#d9a066"/>
-        <circle class="f" style="--d:.3s" id="condB" cx="506" cy="404" r="13" fill="#d9a066"/>
-      </svg>
-      <div class="lab f" style="--d:.3s; left:116px; top:680px; color:var(--cancel)"><span class="tex">s_0</span></div>
-      <div class="block formula f" style="--d:.8s; left:100px; top:760px; width:700px; font-size:44px; text-align:center;"><span class="tex" data-display>s_0 = \frac{s_1 x_2 - s_2 x_1}{\R{x_2 - x_1}}</span></div>
-    </div>
-  </section>
-
   <!-- 14. Close -->
   <section class="slide" data-scene="end">
-    <aside class="say"><p>The solver was right about the puck. It was wrong about the machine. One water test, measuring the most the machine can push with no coffee in, would have told me which shots to trust.</p></aside>
+    <aside class="say"><p>It missed, but it pointed the right way: 10 was too slow and 12.4 too fast, so the setting I want is in between.</p></aside>
     <figure class="vid full" data-src="videos/shot124.mp4" data-start="8.9" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
     <div class="dim"></div>
     <!-- the dial, px = 360 + 100 (s - 8) -->
@@ -1060,7 +947,6 @@
   // ---------- per frame ----------
   const watch = $('#watch'), secsEl = $('#secs'), prog = $('#watch .prog');
   const bracket = $('#bracket'), bedLabs = [...document.querySelectorAll('.bedlab')];
-  const condLine = $('#condLine'), condB = $('#condB'), condS0 = $('#condS0');
   const SHOT = 28, SHOT_MS = 4800, GROW = 300, SPOUT_Y = -64;
   let last = performance.now();
 
@@ -1127,15 +1013,6 @@
       f._clock.textContent = Math.max(0, v.currentTime + +f.dataset.clock).toFixed(1);
     });
 
-    // two calibration shots too close together: shot 2 jitters a little, so the line through
-    // both pivots on shot 1, and where it meets the axis (s0) swings a lot
-    if (name === 'window' && step >= 3) {
-      const t = now / 1000, th = -.62 + .26 * Math.sin(t * 2.1) + .1 * Math.sin(t * 3.7), tn = Math.tan(th);
-      const Ax = 470, Ay = 430, y0 = Ay + (160 - Ax) * tn, y1 = Ay + (780 - Ax) * tn;
-      condLine.setAttribute('d', `M160 ${y0} L780 ${y1}`);
-      condB.setAttribute('cx', Ax + 44 * Math.cos(th)); condB.setAttribute('cy', Ay + 44 * Math.sin(th));
-      condS0.setAttribute('cy', Math.min(700, Math.max(160, y0)));
-    }
     requestAnimationFrame(frame);
   }
 
