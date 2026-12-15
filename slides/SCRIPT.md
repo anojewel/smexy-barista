@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-Fourteen beats, the same count as the current deck. At a slow pace, the whole talk runs about 9 minutes.
+A title card, then fourteen beats. At a slow pace, the whole talk runs about 9 minutes.
 
 ## What changed
 
@@ -38,6 +38,14 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ---
 
+## Title card
+
+**Screen.** *Predicting the Espresso Grind*, then Juliano Dharmadji · B12202031, then the repo link.
+
+**Say.** "Hi, I'm Juliano. This project is about finding the right espresso grind with as few test shots as possible."
+
+**Rubric:** none, just the opening · about 10 s
+
 ## 1. Cold open: the miss
 
 **Screen.** The scene starts black. The `predict_12point4` clip plays full screen at 4×, cut to start just before the stream. A card fades in at top right, with two rows:
@@ -45,7 +53,7 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 - **target:** 34 g in 30 s
 - **actual:** 54 g in 9 s
 
-The clip freezes on its last frame and dims. The title, *Grind Size Finder*, fades in over it.
+The clip freezes on its last frame.
 
 **Say.** "My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong."
 

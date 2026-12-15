@@ -242,19 +242,23 @@
        slide's <aside class="say">, shown with "s". Labels with data-at="x y" are pinned to the shared scene.
        Plot coordinates shared by the s-against-x slides: px = 900 + 70 x, py = 880 - 48 (s - 6). -->
 
+  <!-- 0. Title card -->
+  <section class="slide" data-scene="title">
+    <aside class="say"><p>Hi, I'm Juliano. This project is about finding the right espresso grind with as few test shots as possible.</p></aside>
+    <h1 class="block b d1" style="left:160px; top:300px;">Predicting the<br>Espresso Grind</h1>
+    <p class="block b d2" style="left:164px; top:640px; font-size:40px; color:var(--cream);">Juliano Dharmadji <span style="color:var(--muted)">&nbsp;·&nbsp; B12202031</span></p>
+    <div class="block b d3" style="left:160px; top:740px;">
+      <a class="repo" href="https://github.com/anojewel/smexy-barista" target="_blank" rel="noopener">github.com/anojewel/smexy-barista</a>
+    </div>
+  </section>
+
   <!-- 1. Cold open: the miss -->
-  <section class="slide" data-scene="open" data-steps="2">
+  <section class="slide" data-scene="open">
     <aside class="say"><p>My model told me setting 12.4 would give 34 grams of espresso in 30 seconds. It gave 54 in 9. This talk is how I got 12.4, and why it was wrong.</p></aside>
     <figure class="vid full" data-src="videos/shot124.mp4" data-start="0.5" data-rate="2" style="left:0; top:0; width:1920px; height:1080px;"><video></video></figure>
-    <div class="until2">
-      <div class="card a" style="--d:3.2s; left:1290px; top:90px; width:540px;">
-        <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
-        <div class="row"><span class="k">actual</span><span class="bad"><span class="tex">54\,\text{g}</span></span><span class="bad"><span class="tex">9\,\text{s}</span></span></div>
-      </div>
-    </div>
-    <div class="step" data-step="2">
-      <div class="dim f" style="--d:0s; --t:.8s"></div>
-      <h1 class="block a" style="--d:.4s; left:1080px; top:390px;">Grind Size<br>Finder</h1>
+    <div class="card a" style="--d:3.2s; left:1290px; top:90px; width:540px;">
+      <div class="row"><span class="k">target</span><span><span class="tex">34\,\text{g}</span></span><span><span class="tex">30\,\text{s}</span></span></div>
+      <div class="row"><span class="k">actual</span><span class="bad"><span class="tex">54\,\text{g}</span></span><span class="bad"><span class="tex">9\,\text{s}</span></span></div>
     </div>
   </section>
 
@@ -883,6 +887,7 @@
   const base = { world: 1, cut: 0, pw: 0, watch: 0, br: 0, brA: [-238, B_TOP + 10, B_FLOOR], labels: 0 };
   const PUCK = [87, -232, 2.3], RIG_C = [-220, 40, .8], BEDS = [4008, -225, 1.15];
   const S = {
+    title:   { ...base, cam: RIG_C, world: 0 },
     open:    { ...base, cam: RIG_C, world: 0 },
     problem: { ...base, cam: RIG_C, watch: 1 },
     puck:    { ...base, cam: PUCK, cut: 1, pw: 1, br: 1, brA: [252, B_TOP + 10, B_FLOOR] },
@@ -894,7 +899,7 @@
   for (const n of names) if (!S[n]) S[n] = { ...base, cam: BEDS, world: 0 };
   // zoom is tweened in log space so a big zoom feels even
   const flat = o => { const r = {}; for (const k in o) Array.isArray(o[k]) ? o[k].forEach((v, i) => r[k + i] = k === 'cam' && i === 2 ? Math.log(v) : v) : r[k] = o[k]; return r; };
-  let cur = flat(S.open), from = cur, to = cur, t0 = 0;
+  let cur = flat(S.title), from = cur, to = cur, t0 = 0;
   const DUR = reduced ? 1 : 1600;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -984,7 +989,7 @@
 
     // the shot: constant flow, so the cup fills at a steady rate
     const name = names[idx], el = now - pourStart;
-    const p = name === 'open' ? 0 : name === 'problem' ? clamp01(el / SHOT_MS) : 1;
+    const p = name === 'title' || name === 'open' ? 0 : name === 'problem' ? clamp01(el / SHOT_MS) : 1;
     const levelY = cupY(levelAt(p));
     let top = SPOUT_Y, bottom = SPOUT_Y;
     if (name === 'problem' && el > 0) {
