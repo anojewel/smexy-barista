@@ -69,7 +69,7 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 1. Darcy glides over from beat 3, and $\frac{d}{dz}u = 0$ appears below it, beside the arrows for water in and water out.
 2. Darcy's right side glides into the $u$ slot: $\frac{d}{dz}\left(\frac{k}{\mu}\frac{dp}{dz}\right) = 0$.
-3. The puck's colour turns into a temperature map, in place. The basket walls thin into insulation, the puck becomes the rod, and the equation crossfades to $\frac{d}{dx}\left(k\frac{dT}{dx}\right) = 0$.
+3. The puck's colour turns into a temperature map, in place, and the equation crossfades to $\frac{d}{dx}\left(k\frac{dT}{dx}\right) = 0$. Then the rod lies down along $x$, hot end on the left, thins to rod proportions with insulation along both sides, and a flame fades in under the hot end.
 
 **Say.** "Water in equals water out, so $\frac{du}{dz} = 0$. Put Darcy in for $u$, and the minus sign drops, because the right side is zero. That's pure diffusion, the same equation as heating an insulated rod. It's our first homework."
 
@@ -77,20 +77,20 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ## 5. Solver, the exact line, and verification
 
-**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, tracing $p(z)$. On the second tap, the exact straight line draws through them, and Darcy appears beside it. On the third tap, $dp$ and $dz$ turn into the line's rise and run, $\Delta p$ and $H$, and glide into $u = -\frac{k\,\Delta p}{\mu H}$. On the fourth tap, a card with two rows:
+**Screen.** The current *solver* scene. The rod splits into finite-volume cells. Dots appear at the cell centres, tracing $p(z)$. On the second tap, one cell $i$ lights up between $i-1$ and $i+1$, and the discrete balance appears: $\Gamma_{i+\frac12}\frac{p_{i+1}-p_i}{\Delta z} - \Gamma_{i-\frac12}\frac{p_i-p_{i-1}}{\Delta z} = 0$, with the face value as a harmonic mean, $\Gamma_{i+\frac12} = \frac{2\Gamma_i\Gamma_{i+1}}{\Gamma_i+\Gamma_{i+1}}$, $\Gamma = k/\mu$. On the third tap, the exact straight line draws through the dots, and Darcy appears beside it. On the fourth tap, $dp$ and $dz$ turn into the line's rise and run, $\Delta p$ and $H$, and glide into $u = -\frac{k\,\Delta p}{\mu H}$. On the fifth tap, a card with two rows:
 
 - $k = k_0$: $\varepsilon \approx 10^{-13}$ ✓
 - $k = k(z)$: $\varepsilon \propto \Delta z^2$ ✓
 
-**Say.** "I solve for $p(z)$ with my FVM code, cell by cell. For a uniform puck there's also an exact solution: a straight line. Its slope $\frac{dp}{dz}$ is just $\Delta p$ over $H$, so Darcy gives $u = -\frac{k\,\Delta p}{\mu H}$. That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end."
+**Say.** "A real puck might not be uniform: fines can settle, so $k$ may change with depth. So I built the solver for that general case, cell by cell. On each cell, flux in equals flux out, with the harmonic mean of $k$ on the faces, like resistances in series. For a uniform puck there's also an exact solution: a straight line. Its slope $\frac{dp}{dz}$ is just $\Delta p$ over $H$, so Darcy gives $u = -\frac{k\,\Delta p}{\mu H}$. That makes the first check, verification. The solver lands on the exact line to round-off. But a straight line comes out exact on any grid, so I also gave it a puck whose permeability changes with depth, which still has an exact answer. There the error falls with the square of the cell size, as a second-order scheme should. I'll need that case at the end."
 
-**Rubric:** methods and verify (solver against two exact solutions, with the convergence order) · about 50 s
+**Rubric:** methods (the scheme and why: built for $k(z)$, harmonic faces) and verify (solver against two exact solutions, with the convergence order) · about 65 s
 
 ## 6. Finer grind, slower water
 
 **Screen.** The current *beds* scene. Two puck cross-sections side by side, one with coarse grains and one with fine. The gaps between grains glow as tubes, wider on the coarse side. Each tube's flow-speed arrow scales with the tube's radius squared. Then $r \propto d$ and $k \propto d^2$ appear.
 
-**Say.** "Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So $k \propto d^2$."
+**Say.** "Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So $k \propto d^2$, and I call the constant $C$. For the prediction I take $k$ uniform through the puck, so everything has a closed form."
 
 **Rubric:** formulate, with the closure model and its reason · about 40 s
 
