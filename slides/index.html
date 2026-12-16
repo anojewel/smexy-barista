@@ -109,8 +109,8 @@
 
   /* the grinder collar turns to the predicted setting */
   svg .spin { transform-box: view-box; }
-  .slide.st3 .spin { animation: spin1 1.4s cubic-bezier(.65,0,.35,1) .2s both; }
-  .slide.st8 .spin { animation: spin2 1.6s cubic-bezier(.65,0,.35,1) .3s both; }
+  .slide.st2 .spin { animation: spin1 1.4s cubic-bezier(.65,0,.35,1) .2s both; }
+  .slide.st7 .spin { animation: spin2 1.6s cubic-bezier(.65,0,.35,1) .3s both; }
   @keyframes spin1 { from { transform: none; } to { transform: rotate(-46deg); } }
   @keyframes spin2 { from { transform: rotate(-46deg); } to { transform: rotate(-78deg); } }
   .late { --d: 1.2s; }
@@ -278,6 +278,13 @@
        slide's <aside class="say">, shown with "s". Labels with data-at="x y" are pinned to the shared scene.
        Plot coordinates shared by the s-against-x slides: px = 900 + 70 x, py = 880 - 48 (s - 6). -->
 
+  <!-- Cold open: trial and error at the grinder, drawn on the shared canvas by the opener below.
+       Every shot stops at the same yield, so only the time differs: the dial sets the grain size,
+       the grain size sets the flow (thin drips when fine, a thick stream when coarse). -->
+  <section class="slide" data-scene="open">
+    <aside class="say"><p>Every new bag of beans starts like this. Pick a setting, grind, pull the shot, wait, and it's wrong. Turn the dial, try again. Five shots, ninety grams of coffee, to find the one setting that runs thirty seconds.</p></aside>
+  </section>
+
   <!-- 0. Title card -->
   <section class="slide" data-scene="title">
     <aside class="say"><p>Hi, I'm Juliano. This project is about finding the right espresso grind with as few test shots as possible.</p></aside>
@@ -288,25 +295,14 @@
     </div>
   </section>
 
-  <!-- 2. The problem: trial and error, then what one test shot tells you -->
-  <section class="slide" data-scene="problem" data-steps="10">
-    <aside class="say"><p>Finding the grind setting usually takes a lot of trial and error. I pull one test shot at setting <span class="tex">s_1</span>: grind <span class="tex">d_1</span>, dose <span class="tex">m_1</span> in, <span class="tex">r_1 m_1</span> out, in <span class="tex">\Delta t_1</span>. What grind <span class="tex">d</span> gives the shot I want? The machine sets the pressure: <span class="tex">\Delta p</span> on top, zero at the outlet.</p><p>So the grind I want depends on the test shot, and on what I want out: <span class="tex">rm</span> in <span class="tex">\Delta t</span>. Turn the dial from <span class="tex">s_1</span> to that setting <span class="tex">s</span>, pull the shot. The timer stops right at <span class="tex">\Delta t</span>. Hopefully.</p></aside>
-    <div data-until="2" style="position:absolute; inset:0; background: radial-gradient(ellipse 70% 80% at 40% 45%, #2b1e15 0%, #15100c 55%, var(--bg) 100%);">
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <g font-family="ui-monospace,Menlo,monospace" font-size="44" text-anchor="middle" fill="#cbbdae">
-          <g transform="translate(300,480)"><g class="a" style="--d:.4s"><use href="#cupS"/><text y="-50">8</text><text class="mark" y="250" fill="#e5484d">✗</text></g></g>
-          <g transform="translate(630,480)"><g class="a" style="--d:.9s"><use href="#cupS"/><text y="-50">14</text><text class="mark" y="250" fill="#e5484d">✗</text></g></g>
-          <g transform="translate(960,480)"><g class="a" style="--d:1.4s"><use href="#cupS"/><text y="-50">10</text><text class="mark" y="250" fill="#e5484d">✗</text></g></g>
-          <g transform="translate(1290,480)"><g class="a" style="--d:1.9s"><use href="#cupS"/><text y="-50">13</text><text class="mark" y="250" fill="#e5484d">✗</text></g></g>
-          <g transform="translate(1620,480)"><g class="a" style="--d:2.4s"><use href="#cupS"/><text y="-50">11.5</text><text class="mark" y="250" fill="#7fd18b">✓</text></g></g>
-        </g>
-      </svg>
-    </div>
-    <div class="step" data-step="2" data-until="7">
+  <!-- 2. The problem: what one test shot tells you -->
+  <section class="slide" data-scene="problem" data-steps="9">
+    <aside class="say"><p>Instead, I pull one test shot at setting <span class="tex">s_1</span>: grind <span class="tex">d_1</span>, dose <span class="tex">m_1</span> in, <span class="tex">r_1 m_1</span> out, in <span class="tex">\Delta t_1</span>. What grind <span class="tex">d</span> gives the shot I want? The machine sets the pressure: <span class="tex">\Delta p</span> on top, zero at the outlet.</p><p>So the grind I want depends on the test shot, and on what I want out: <span class="tex">rm</span> in <span class="tex">\Delta t</span>. Turn the dial from <span class="tex">s_1</span> to that setting <span class="tex">s</span>, pull the shot. The timer stops right at <span class="tex">\Delta t</span>. Hopefully.</p></aside>
+    <div class="step" data-step="1" data-until="6">
       <div class="wl o f" style="--d:.6s" data-at="0 -400"><span class="tex">\mv{d1}{d_1},\ \mv{m1}{m_1}</span></div>
     </div>
     <!-- the grinder dial: set to s1 for the test shot, it stays through the taps -->
-    <div class="step" data-step="2">
+    <div class="step" data-step="1">
       <svg class="ill" viewBox="0 0 1920 1080">
         <defs><radialGradient id="knob" cx=".4" cy=".35"><stop offset="0" stop-color="#e9ecef"/><stop offset=".6" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5d646b"/></radialGradient></defs>
         <g class="f" style="--d:.6s">
@@ -322,35 +318,35 @@
         </g>
       </svg>
     </div>
-    <!-- tap 3: the collar turns to s1 -->
-    <div class="step" data-step="3" data-until="8">
+    <!-- tap 2: the collar turns to s1 -->
+    <div class="step" data-step="2" data-until="7">
       <div class="lab o f c" style="--d:1.4s; left:520px; top:596px; font-size:44px;"><span class="tex">s_1</span></div>
     </div>
-    <div class="step" data-step="5" data-until="7">
+    <div class="step" data-step="4" data-until="6">
       <div class="wl o f" style="--d:.1s" data-at="-470 230"><span class="tex">\mv{rm1}{r_1 m_1}</span></div>
       <div class="lab o f" style="--d:.1s; left:1660px; top:900px; transform:translateX(-50%);"><span class="tex">\mv{t1}{\Delta t_1}</span></div>
     </div>
-    <div class="step" data-step="6" data-until="7">
+    <div class="step" data-step="5" data-until="6">
       <div class="wl big f" style="--d:.1s; --t:.8s" data-at="-700 -470"><span class="tex">\mv{d}{d} = \mv{q}{?}</span></div>
     </div>
-    <!-- tap 7: the test shot goes into the brackets, then what I want -->
-    <div class="step" data-step="7" data-until="8">
+    <!-- tap 6: the test shot goes into the brackets, then what I want -->
+    <div class="step" data-step="6" data-until="7">
       <div class="block formula" style="left:60px; top:60px; width:1100px; font-size:64px; text-align:center;"><span class="tex" data-display>\mv{d}{d}\big(\mv{d1}{\O{d_1}},\ \mv{m1}{\O{m_1}},\ \mv{rm1}{\O{r_1 m_1}},\ \mv{t1}{\O{\Delta t_1}};\ \htmlClass{f late}{\mv{rm}{r m},\ \mv{t}{\Delta t}}\big) = \mv{q}{?}</span></div>
     </div>
-    <!-- tap 8: that grind, on the grinder's dial -->
-    <div class="step" data-step="8" data-until="9">
+    <!-- tap 7: that grind, on the grinder's dial -->
+    <div class="step" data-step="7" data-until="8">
       <div class="block formula" style="left:60px; top:60px; width:1100px; font-size:64px; text-align:center;"><span class="tex" data-display>\mv{d}{d}\big(\mv{d1}{\O{d_1}},\ \mv{m1}{\O{m_1}},\ \mv{rm1}{\O{r_1 m_1}},\ \mv{t1}{\O{\Delta t_1}};\ \mv{rm}{r m},\ \mv{t}{\Delta t}\big) \;\to\; \mv{s}{\textcolor{#bfe6ff}{s}}</span></div>
     </div>
-    <div class="step" data-step="8">
+    <div class="step" data-step="7">
       <div class="lab w f c" style="--d:1.9s; left:520px; top:596px; font-size:44px;"><span class="tex">s</span></div>
     </div>
-    <!-- tap 9: a fresh cup and a zeroed timer, labelled with what I want -->
-    <div class="step" data-step="9">
+    <!-- tap 8: a fresh cup and a zeroed timer, labelled with what I want -->
+    <div class="step" data-step="8">
       <div class="wl" data-at="-470 230"><span class="tex">\mv{rm}{r m}</span></div>
       <div class="lab" style="left:1660px; top:900px; transform:translateX(-50%);"><span class="tex">\mv{t}{\Delta t}</span></div>
     </div>
-    <!-- tap 10: pull it, and the timer runs to the time I want -->
-    <div class="step" data-step="10">
+    <!-- tap 9: pull it, and the timer runs to the time I want -->
+    <div class="step" data-step="9">
       <div class="lab f" style="--d:5.9s; --t:1s; left:1645px; top:560px; transform:translateX(-50%); font: italic 500 56px/1 var(--serif);">Hopefully</div>
     </div>
   </section>
@@ -1191,18 +1187,18 @@
       if (+e.dataset.step > prev && +e.dataset.step <= k) e.querySelectorAll('video').forEach(startVideo);
     });
     history.replaceState(null, '', '#' + (idx + 1) + (k > 1 ? '.' + k : ''));
-    // the dial shows at step 2 and turns at step 3; the test shot starts once, on reaching step 4,
-    // and later taps leave its clock running. At step 9 the cup is swapped and the timer zeroed;
-    // at step 10 the predicted shot pours, its timer running to the target time.
+    // the dial turns at step 2; the test shot starts once, on reaching step 3,
+    // and later taps leave its clock running. At step 8 the cup is swapped and the timer zeroed;
+    // at step 9 the predicted shot pours, its timer running to the target time.
     if (names[idx] === 'grinder') grinder.step(k, prev);
     if (names[idx] === 'problem') {
       dirty = true;
-      if (k >= 10) { shotSecs = TARGET; if (instant || prev < 10) pourStart = performance.now() + (instant ? 0 : 600); }
-      else if (k === 9) { shotSecs = TARGET; pourStart = Infinity; }
-      else if (k >= 4) {
+      if (k >= 9) { shotSecs = TARGET; if (instant || prev < 9) pourStart = performance.now() + (instant ? 0 : 600); }
+      else if (k === 8) { shotSecs = TARGET; pourStart = Infinity; }
+      else if (k >= 3) {
         shotSecs = SHOT;
-        if (instant || prev < 4) pourStart = performance.now() + (instant ? 0 : 300);
-        else if (prev >= 9) pourStart = -1e9;
+        if (instant || prev < 3) pourStart = performance.now() + (instant ? 0 : 300);
+        else if (prev >= 8) pourStart = -1e9;
       } else pourStart = Infinity;
     }
   }
@@ -1218,6 +1214,8 @@
     media(i);
     setStep(1, instant, carry);
     sayEl.innerHTML = slides[i].querySelector('.say')?.innerHTML || '';
+    // 👾
+    if (names[i] === 'open') opener.start();
   }
   const next = () => step < steps(idx) ? setStep(step + 1) : go(idx + 1);
   // going back into a slide lands on its last step
@@ -1239,6 +1237,8 @@
   const SHOT = 28, TARGET = 30, SHOT_MS = 4800, GROW = 300, SPOUT_Y = -64;
   const shotMs = () => SHOT_MS * shotSecs / SHOT;
   let last = performance.now();
+  // 👾
+  let openA = 0;
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -1264,7 +1264,10 @@
     // redraw only while something moves: a camera move, the pour, or visible water
     const [rigL] = toStage(-1400, 0), [rigR] = toStage(640, 0), [bedL] = toStage(3400, 0), [bedR] = toStage(4700, 0);
     const rigOn = cur.world > .004 && rigR > 0 && rigL < W, bedsOn = cur.world > .004 && bedR > 0 && bedL < W;
-    const moving = now - t0 < DUR + 50 || (name === 'problem' && el < shotMs() + GROW + 100) || (rigOn && cur.pw > .01) || bedsOn;
+    // 👾
+    openA += ((name === 'open' ? 1 : 0) - openA) * Math.min(1, dt * 8);
+    if (openA < .002) openA = 0;
+    const moving = now - t0 < DUR + 50 || (name === 'problem' && el < shotMs() + GROW + 100) || (rigOn && cur.pw > .01) || bedsOn || openA > 0;
     if (rigOn && cur.pw > .01) puckFlow.update(dt);
     if (bedsOn) beds.forEach(b => b.flow.update(dt));
     if (moving || dirty) {
@@ -1277,13 +1280,15 @@
         if (bedsOn) drawBeds();
         ctx.globalAlpha = 1;
       }
+      // 👾
+      if (openA > 0) { ctx.setTransform(pr, 0, 0, pr, 0, 0); ctx.globalAlpha = openA; opener.draw(now, dt); ctx.globalAlpha = 1; }
     }
 
     const secs = (name === 'problem' ? shotSecs : SHOT) * p;
     secsEl.textContent = secs.toFixed(1);
     prog.setAttribute('stroke-dasharray', `${secs / 30} 1`);
     // the timer belongs to the test shot, so it waits until the shot pours
-    watch.style.opacity = cur.watch * (name === 'problem' && step < 4 ? 0 : 1);
+    watch.style.opacity = cur.watch * (name === 'problem' && step < 3 ? 0 : 1);
 
     const [bx, byT] = toStage(cur.brA0, cur.brA1), [, byB] = toStage(cur.brA0, cur.brA2);
     Object.assign(bracket.style, { left: bx + 'px', top: byT + 'px', height: (byB - byT) + 'px', opacity: cur.br * cur.world });
@@ -1421,6 +1426,250 @@
       }
     }
     return { step, frame };
+  })();
+
+  // 👾
+  // ---------- the cold open: dial, grind, pull, wrong, again, drawn in stage pixels ----------
+  // Every shot stops at the same yield, so the cups fill alike and only the time differs. The dial
+  // sets the grain size (grounds drawn bigger when coarse), and the grain size sets the flow:
+  // a slow shot drips, a fast one runs as a thick stream. Target: 30 s.
+  const opener = (() => {
+    const TRIES = [{ s: 8, t: 58 }, { s: 14, t: 13 }, { s: 10, t: 44 }, { s: 13, t: 19 }, { s: 11.5, t: 30 }];
+    const SPEED = [1, .72, .56, .48, .85];                   // each try runs quicker, the last one slows for the landing
+    const S_START = 17, DOSE = 18;
+    const GX = 300, GY = 450;                                 // grinder dial centre
+    const PF_REST = [GX, 770], PF_GROUP = [760, 650];         // basket top centre: under the chute, locked in the group
+    const CUP_G = { x: 760, y: 726, s: .6 };                  // cup on the drip tray (cup units: saucer foot near y = 340)
+    const SLOT = i => ({ x: 1250 + i * 140, y: 688, s: .3 });
+    const PILL_G = [GX, 591], PILL_ROW = i => [1250 + i * 140, 648];
+    const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+    let t0 = -Infinity, tl = [], end = 0;
+    const grounds = [];
+
+    // beans in the hopper, top ones first to go
+    const beans = [];
+    for (let y = 280; y > 140; y -= 13)
+      for (let x = 0; x < 30; x++) {
+        const half = lerp(50, 120, (290 - y) / 200) - 12, bx = GX + rand(-half, half);
+        if (beans.filter(b => Math.hypot(b.x - bx, b.y - y) < 14).length) continue;
+        beans.push({ x: bx, y: y + rand(-3, 3), a: rand(0, 3.14), c: Math.random() < .5 ? '#4a2c18' : '#5d3a22' });
+      }
+    beans.sort((a, b) => a.y - b.y);
+    // speckles of the ground bed, shown up to the fill level
+    const speck = Array.from({ length: 90 }, () => ({ x: rand(-70, 70), y: rand(2, 36), r: rand(1.2, 2.8), c: GRAIN[Math.random() * GRAIN.length | 0] }));
+
+    const prog = (e, [a, b]) => clamp01((e - a) / (b - a));
+    function start() {
+      t0 = performance.now(); grounds.length = 0; tl = [];
+      let t = 600;
+      TRIES.forEach((tr, i) => {
+        const f = SPEED[i], a = { ...tr, i };
+        a.dial = [t, t += 750 * f]; a.grind = [t, t += 1150 * f]; a.move = [t, t += 520 * f];
+        a.pour = [t, t += 42 * tr.t * f]; a.settle = [t, t += 260 * f]; a.out = [t, t += 850 * f];
+        tl.push(a);
+      });
+      end = t;
+      if (reduced) t0 = -1e12;
+    }
+
+    const steelG = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); [[0, '#7d848c'], [.2, '#e9ecef'], [.45, '#c3c8ce'], [.8, '#9aa1a9'], [1, '#6b7279']].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+    const darkG = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); [[0, '#1f1b18'], [.35, '#3a342f'], [.6, '#2e2925'], [1, '#191512']].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+
+    function cupAt(c, fill, alpha) {
+      ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(c.x, c.y); ctx.scale(c.s, c.s); drawCupLocal(fill); ctx.restore();
+    }
+    function pill(x, y, sc, text, col) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(13,10,8,.85)'; ctx.fill(RR(-56, -25, 112, 50, 25));
+      ctx.strokeStyle = 'rgba(243,233,220,.3)'; ctx.lineWidth = 1.5; ctx.stroke(RR(-56, -25, 112, 50, 25));
+      ctx.fillStyle = col; ctx.font = `500 32px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, 2); ctx.restore();
+    }
+
+    function machine(shotT) {
+      ctx.fillStyle = darkG(560, 1000); ctx.fill(RR(560, 60, 440, 936, 28));
+      ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(RR(560, 60, 440, 10, 5));
+      ctx.fillStyle = '#100c0a'; ctx.fill(RR(600, 580, 360, 352, 18));           // the cup bay
+      // shot timer display on the front panel
+      ctx.fillStyle = '#0b0907'; ctx.fill(RR(680, 250, 160, 74, 10));
+      ctx.strokeStyle = 'rgba(243,233,220,.15)'; ctx.lineWidth = 1.5; ctx.stroke(RR(680, 250, 160, 74, 10));
+      ctx.fillStyle = '#d9a066'; ctx.font = `500 44px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(shotT.toFixed(1), 760, 289);
+      // group head
+      ctx.fillStyle = steelG(700, 820); ctx.fill(RR(700, 580, 120, 34, 4));
+      ctx.fillStyle = steelG(676, 844); ctx.fill(RR(676, 612, 168, 38, 10));
+      // drip tray
+      ctx.fillStyle = steelG(590, 930); ctx.fill(RR(590, 930, 340, 22, 6));
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
+      for (let x = 610; x < 920; x += 22) { ctx.beginPath(); ctx.moveTo(x, 934); ctx.lineTo(x, 948); ctx.stroke(); }
+    }
+
+    function grinder(sVal, beansUsed, shake) {
+      ctx.save(); ctx.translate(shake, 0);
+      // column and base under the body, with room for the portafilter
+      ctx.fillStyle = '#211c19'; ctx.fill(RR(190, 640, 46, 290, 0));
+      ctx.fillStyle = darkG(170, 440); ctx.fill(RR(170, 920, 270, 30, 10));
+      // hopper with what's left of the beans
+      const hop = P(`M 180 90 L 420 90 L 350 290 L 250 290 Z`);
+      ctx.save(); ctx.clip(hop);
+      ctx.fillStyle = 'rgba(220,235,245,.06)'; ctx.fill(hop);
+      const gone = Math.floor(beansUsed * beans.length);
+      for (let i = gone; i < beans.length; i++) {
+        const b = beans[i];
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+        ctx.fillStyle = b.c; ctx.beginPath(); ctx.ellipse(0, 0, 11, 7.5, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(20,10,4,.7)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(0, 2.5, 8, 0); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(243,233,220,.35)'; ctx.lineWidth = 2.5; ctx.stroke(hop);
+      ctx.fillStyle = '#2b2622'; ctx.fill(RR(172, 72, 256, 22, 8));
+      ctx.fillStyle = steelG(255, 345); ctx.fill(RR(255, 290, 90, 26, 4));
+      // body
+      ctx.fillStyle = darkG(190, 410); ctx.fill(RR(190, 314, 220, 330, 26));
+      // the dial: a ring of settings that turns under a fixed index, 18 degrees per unit
+      ctx.fillStyle = steelG(200, 400); ctx.beginPath(); ctx.arc(GX, GY, 100, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1d140f'; ctx.beginPath(); ctx.arc(GX, GY, 93, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(GX, GY); ctx.rotate(-(sVal - 6) * 18 * Math.PI / 180);
+      ctx.strokeStyle = '#cbbdae'; ctx.lineCap = 'round';
+      ctx.fillStyle = '#f3e9dc'; ctx.font = `500 22px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let v = 6; v <= 20; v += .5) {
+        const a = (v - 6) * 18 * Math.PI / 180, big = v % 2 === 0, sn = Math.sin(a), cs = -Math.cos(a);
+        ctx.lineWidth = big ? 3.5 : 2; ctx.beginPath(); ctx.moveTo(sn * 90, cs * 90); ctx.lineTo(sn * (big ? 76 : 82), cs * (big ? 76 : 82)); ctx.stroke();
+        if (big) ctx.fillText(v, sn * 60, cs * 60);
+      }
+      ctx.restore();
+      const kg = ctx.createRadialGradient(GX - 12, GY - 14, 2, GX, GY, 40);
+      [[0, '#e9ecef'], [.6, '#9aa1a9'], [1, '#5d646b']].forEach(([o, c]) => kg.addColorStop(o, c));
+      ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(GX, GY, 38, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#f3e9dc'; ctx.beginPath(); ctx.moveTo(GX - 12, GY - 112); ctx.lineTo(GX + 12, GY - 112); ctx.lineTo(GX, GY - 94); ctx.fill();
+      // chute
+      ctx.fillStyle = steelG(282, 318); ctx.fill(P('M 280 644 L 320 644 L 314 678 L 286 678 Z'));
+      ctx.restore();
+    }
+
+    function portafilter(x, y, fill, mound) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.save(); ctx.translate(-82, 22); ctx.rotate(-.06);
+      ctx.fillStyle = steelG(-50, 0); ctx.fill(RR(-48, -8, 50, 16, 6));
+      ctx.fillStyle = C.grip; ctx.fill(RR(-230, -14, 186, 28, 14));
+      ctx.fillStyle = C.gripHi; ctx.fill(RR(-220, -8, 170, 5, 2));
+      ctx.restore();
+      ctx.fillStyle = '#9aa1a9'; ctx.fill(RR(-18, 58, 36, 12, 3));
+      ctx.fillStyle = '#7d848c'; [-1, 1].forEach(s => ctx.fill(P(`M ${s * 6} 70 L ${s * 19} 70 L ${s * 16.5} 88 L ${s * 8.5} 88 Z`)));
+      ctx.fillStyle = steelG(-82, 82); ctx.fill(P('M -82 0 L 82 0 L 82 30 C 82 50 60 58 30 60 L -30 60 C -60 58 -82 50 -82 30 Z'));
+      // cut-away: the basket and the grounds in it, as in the rest of the deck
+      ctx.fillStyle = C.inside; ctx.fill(RR(-72, 0, 144, 38, 0));
+      if (fill > .005) {
+        const top = 38 - 36 * fill;
+        ctx.save(); ctx.beginPath(); ctx.rect(-72, top, 144, 38 - top);
+        if (mound > 0) { ctx.moveTo(-72, top); ctx.ellipse(0, top, 72, 12 * mound, 0, Math.PI, 0); }
+        ctx.clip();
+        ctx.fillStyle = '#5b3a22'; ctx.fillRect(-72, top - 14, 144, 52);
+        for (const p of speck) { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y - 12 * (p.y < 8 ? mound : 0), p.r, 0, 6.283); ctx.fill(); }
+        ctx.restore();
+      }
+      ctx.fillStyle = '#d9dde1'; ctx.fill(RR(-90, -6, 180, 8, 3));
+      ctx.restore();
+    }
+
+    // espresso from both spouts to the cup's surface: drips when slow, a stream as thick as the flow when fast
+    function stream(px, spoutY, levelY, tShot, grow, tail, now) {
+      if (grow <= 0 || tail >= 1) return;
+      const len = levelY - spoutY, top = spoutY + len * tail, bot = spoutY + len * grow;
+      ctx.save(); const m = ctx.getTransform();
+      ctx.translate(CUP_G.x, CUP_G.y); ctx.scale(CUP_G.s, CUP_G.s); ctx.clip(streamClip); ctx.setTransform(m);
+      ctx.strokeStyle = ctx.fillStyle = C.coffee; ctx.lineCap = 'round';
+      for (const s of [-1, 1]) {
+        const x = px + s * 12.5;
+        if (tShot > 40) {
+          for (let j = 0; j < 4; j++) {
+            const y = spoutY + ((now * .45 + j * len / 4 + (s > 0 ? len / 8 : 0)) % len);
+            if (y > top && y < bot) { ctx.beginPath(); ctx.ellipse(x, y, 2.6, 3.6, 0, 0, 6.283); ctx.fill(); }
+          }
+        } else {
+          ctx.lineWidth = 120 / tShot;
+          ctx.beginPath(); ctx.moveTo(x + Math.sin(now / 50 + s) * .8, top); ctx.lineTo(x + Math.sin(now / 37 + s * 2) * 1.2, bot); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw(now, dt) {
+      const e = now - t0;
+      let sVal = S_START, beansUsed = 0, shotT = 0, cur = null;
+      for (const a of tl) {
+        sVal = lerp(sVal, a.s, ease(prog(e, a.dial)));
+        beansUsed += .11 * prog(e, a.grind);
+        if (e >= a.pour[0]) shotT = a.t * prog(e, a.pour);
+        if (e >= a.dial[0]) cur = a;
+      }
+      const grinding = cur && e > cur.grind[0] && e < cur.grind[1];
+      const shake = grinding ? Math.sin(now / 16) * 1.6 : 0;
+
+      machine(shotT);
+      grinder(sVal, beansUsed, shake);
+      pill(PILL_G[0] + shake, PILL_G[1], 1, sVal.toFixed(1), '#f3e9dc');
+
+      // the shelf of finished shots
+      ctx.fillStyle = 'rgba(243,233,220,.12)'; ctx.fillRect(1160, 792, 700, 2);
+      const finale = tl.length ? smooth(0, 1, (e - end - 300) / 700) : 0;
+      for (const a of tl) {
+        if (e < a.out[0]) continue;
+        const k = ease(prog(e, a.out)), sl = SLOT(a.i), ok = a.t === 30;
+        const c = { x: lerp(CUP_G.x, sl.x, k), y: lerp(CUP_G.y, sl.y, k) - 140 * Math.sin(Math.PI * k), s: lerp(CUP_G.s, sl.s, k) };
+        const dim = ok ? 1 : 1 - .45 * finale;
+        cupAt(c, 1, 1);
+        const [x0, y0] = PILL_G, [x1, y1] = PILL_ROW(a.i);
+        ctx.save(); ctx.globalAlpha *= dim;
+        pill(lerp(x0, x1, k), lerp(y0, y1, k) - 160 * Math.sin(Math.PI * k), lerp(1, .8, k), a.s.toFixed(1), ok ? '#7fd18b' : '#f3e9dc');
+        const lab = prog(e, [a.out[1], a.out[1] + 300]);
+        if (lab > 0) {
+          ctx.globalAlpha *= lab; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#cbbdae'; ctx.font = `500 30px ${MONO}`; ctx.fillText(a.t + ' s', sl.x, 830);
+          ctx.fillStyle = ok ? '#7fd18b' : '#e5484d'; ctx.font = '400 56px -apple-system, "Helvetica Neue", Arial, sans-serif';
+          ctx.fillText(ok ? '✓' : '✗', sl.x, 892);
+        }
+        ctx.restore();
+      }
+      if (finale > 0) {
+        ctx.save(); ctx.globalAlpha *= finale; ctx.fillStyle = '#cbbdae'; ctx.font = `500 34px ${MONO}`; ctx.textAlign = 'center';
+        ctx.fillText(`${tl.length} × ${DOSE} g = ${tl.length * DOSE} g`, 1530, 985); ctx.restore();
+      }
+
+      // the cup under the group: this try's, or the next one's fading in while the last flies off
+      if (!cur) cupAt(CUP_G, 0, 1);
+      else if (e < cur.out[0]) cupAt(CUP_G, prog(e, cur.pour), 1);
+      else if (cur.i < tl.length - 1) cupAt(CUP_G, 0, prog(e, cur.out));
+
+      // the portafilter: filled under the chute, carried to the group, knocked out on the way back
+      let pf = PF_REST, fill = 0, mound = 0;
+      if (cur) {
+        const mv = ease(prog(e, cur.move)), back = ease(prog(e, cur.out));
+        fill = prog(e, cur.grind) * (1 - back); mound = smooth(.75, 1, prog(e, cur.grind)) * (1 - back);
+        const k = e < cur.out[0] ? mv : 1 - back;
+        pf = [lerp(PF_REST[0], PF_GROUP[0], k), lerp(PF_REST[1], PF_GROUP[1], k) - 60 * Math.sin(Math.PI * k)];
+      }
+      // grounds: sized by the setting, falling from the chute into the basket
+      const gr = .5 + .22 * (sVal - 6);
+      if (grinding && !reduced) {
+        let n = dt * 260; while (n > 0) { if (Math.random() < n) grounds.push({ x: GX + rand(-10, 10), y: 680, vx: rand(-25, 25), vy: rand(40, 90), r: gr * rand(.7, 1.3), c: GRAIN[Math.random() * GRAIN.length | 0] }); n--; }
+      }
+      const floorY = PF_REST[1] + 38 - 36 * fill;
+      for (let i = grounds.length - 1; i >= 0; i--) {
+        const q = grounds[i]; q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+        if (q.y > floorY) { grounds.splice(i, 1); continue; }
+        ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 2, 0, 6.283); ctx.fill();
+      }
+      portafilter(pf[0], pf[1], fill, mound);
+
+      if (cur) {
+        const levelY = CUP_G.y + levelAt(prog(e, cur.pour)) * CUP_G.s;
+        const grow = clamp01((e - cur.pour[0]) / 150), tail = clamp01((e - cur.pour[1]) / 180);
+        stream(pf[0], pf[1] + 88, levelY, cur.t, grow, tail, now);
+      }
+    }
+    return { start, draw };
   })();
 
   // #9 opens slide 9, #9.3 opens it at step 3

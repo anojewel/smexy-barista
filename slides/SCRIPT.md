@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, ten beats up to shot three, then two beats on why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
+A title card, ten beats up to shot three, then two beats on why it might have missed, and a thank-you. Beat numbers count the title as 1. A cold open plays before it, so in the browser (`#n`) every beat sits one slide later. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
 
 ## What changed
 
@@ -39,6 +39,14 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ---
 
+## Cold open
+
+**Screen.** Plays by itself, no taps, about 17 s. The dial turns to a setting and the grinder drops grounds into the portafilter, smaller grains at a fine setting and bigger ones at a coarse setting. The portafilter locks into the group, and the shot pours while the machine's display counts the seconds. Every shot stops at the same yield, so only the time changes: at a fine setting the shot drips, at a coarse one it runs in a thick stream. The cup flies to a shelf with its setting and its time: 8 at 58 s ✗, 14 at 13 s ✗, 10 at 44 s ✗, 13 at 19 s ✗, and 11.5 at 30 s ✓. Each try runs faster than the last, and the hopper empties a little each time. It ends on $5 \times 18\text{ g} = 90\text{ g}$.
+
+**Say.** "Every new bag of beans starts like this. Pick a setting, grind, pull the shot, wait, and it's wrong. Turn the dial, try again. Five shots, ninety grams of coffee, to find the one setting that runs thirty seconds."
+
+**Rubric:** none, the hook · about 20 s
+
 ## Title card
 
 **Screen.** *Predicting the Espresso Grind*, then Juliano Dharmadji · B12202031, then the repo link.
@@ -51,18 +59,19 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 **Screen.** One move per tap.
 
-1. A row of cups, one per grind setting: 8, 14, 10 and 13 are crossed out, 11.5 is ticked.
-2. The cups give way to the rig, still and empty. $d_1, m_1$ appear at the basket and a grinder dial fades in at the bottom left.
-3. The dial turns under its pointer to $s_1$.
-4. The test shot pours and the timer runs, stopping at 28 s.
-5. $r_1 m_1$ appears by the cup and $\Delta t_1$ under the timer.
-6. $d = ?$ appears at the top left.
-7. The four test-shot labels fly into $d\big(d_1, m_1, r_1 m_1, \Delta t_1;\ rm, \Delta t\big) = ?$, then the targets $rm$ and $\Delta t$ fade in.
-8. The dial turns on from $s_1$ to $s$, and the "?" becomes $\to s$.
-9. $rm$ and $\Delta t$ fly down to the cup and the timer. The cup is empty again and the timer reads zero.
-10. The shot pours, the timer stops at 30 s, and *Hopefully* fades in above it.
+The trial-and-error row of cups now lives in the cold open, so this slide starts at the rig.
 
-**Say.** "Finding the grind setting usually takes a lot of trial and error. I pull one test shot at setting $s_1$: grind $d_1$, dose $m_1$ in, $r_1 m_1$ out, in $\Delta t_1$. What grind $d$ gives the shot I want? The machine sets the pressure: $\Delta p$ on top, zero at the outlet."
+1. The rig, still and empty. $d_1, m_1$ appear at the basket and a grinder dial fades in at the bottom left.
+2. The dial turns under its pointer to $s_1$.
+3. The test shot pours and the timer runs, stopping at 28 s.
+4. $r_1 m_1$ appears by the cup and $\Delta t_1$ under the timer.
+5. $d = ?$ appears at the top left.
+6. The four test-shot labels fly into $d\big(d_1, m_1, r_1 m_1, \Delta t_1;\ rm, \Delta t\big) = ?$, then the targets $rm$ and $\Delta t$ fade in.
+7. The dial turns on from $s_1$ to $s$, and the "?" becomes $\to s$.
+8. $rm$ and $\Delta t$ fly down to the cup and the timer. The cup is empty again and the timer reads zero.
+9. The shot pours, the timer stops at 30 s, and *Hopefully* fades in above it.
+
+**Say.** "Instead, I pull one test shot at setting $s_1$: grind $d_1$, dose $m_1$ in, $r_1 m_1$ out, in $\Delta t_1$. What grind $d$ gives the shot I want? The machine sets the pressure: $\Delta p$ on top, zero at the outlet."
 
 "So the grind I want depends on the test shot, and on what I want out: $rm$ in $\Delta t$. Turn the dial from $s_1$ to that setting $s$, pull the shot. The timer stops right at $\Delta t$. Hopefully."
 
