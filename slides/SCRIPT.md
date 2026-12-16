@@ -6,7 +6,7 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, ten beats up to shot three, then two beats on why it might have missed, and a thank-you. Beat numbers count the title as 1. A cold open plays before it, so in the browser (`#n`) every beat sits one slide later. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
+A title card, ten beats up to shot three, then two beats on why it might have missed, and a thank-you. Beat numbers count the title as 1. The cold open plays right after it, so in the browser (`#n`) every beat from the problem on sits one slide later. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
 
 ## What changed
 
@@ -39,14 +39,6 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ---
 
-## Cold open
-
-**Screen.** Plays by itself, no taps, about 17 s. The dial turns to a setting and the grinder drops grounds into the portafilter, smaller grains at a fine setting and bigger ones at a coarse setting. The portafilter locks into the group, and the shot pours while the machine's display counts the seconds. Every shot stops at the same yield, so only the time changes: at a fine setting the shot drips, at a coarse one it runs in a thick stream. The cup flies to a shelf with its setting and its time: 8 at 58 s ✗, 14 at 13 s ✗, 10 at 44 s ✗, 13 at 19 s ✗, and 11.5 at 30 s ✓. Each try runs faster than the last, and the hopper empties a little each time. It ends on $5 \times 18\text{ g} = 90\text{ g}$.
-
-**Say.** "Every new bag of beans starts like this. Pick a setting, grind, pull the shot, wait, and it's wrong. Turn the dial, try again. Five shots, ninety grams of coffee, to find the one setting that runs thirty seconds."
-
-**Rubric:** none, the hook · about 20 s
-
 ## Title card
 
 **Screen.** *Predicting the Espresso Grind*, then Juliano Dharmadji · B12202031, then the repo link.
@@ -54,6 +46,14 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 **Say.** "Hi, I'm Juliano. This project is about finding the right espresso grind with as few test shots as possible."
 
 **Rubric:** none, just the opening · about 10 s
+
+## Cold open
+
+**Screen.** Plays by itself, no taps, about 17 s. The dial turns to a setting and the grinder drops grounds into the portafilter, smaller grains at a fine setting and bigger ones at a coarse setting. The portafilter locks into the group, and the shot pours while the machine's display counts the seconds. Every shot stops at the same yield, so only the time changes: at a fine setting the shot drips, at a coarse one it runs in a thick stream. The cup flies to a shelf with its setting and its time: 8 at 58 s ✗, 14 at 13 s ✗, 10 at 44 s ✗, 13 at 19 s ✗, and 11.5 at 30 s ✓. Each try runs faster than the last, and the hopper empties a little each time. It ends on $5 \times 18\text{ g} = 90\text{ g}$.
+
+**Say.** "Every new bag of beans starts like this. Pick a setting, grind, pull the shot, wait, and it's wrong. Turn the dial, try again. Five shots, ninety grams of coffee, to find the one setting that runs thirty seconds."
+
+**Rubric:** none, the hook · about 20 s
 
 ## 2. The problem
 
