@@ -273,7 +273,7 @@
 
   <!-- Wordless, explainer style: only maths and measurements on screen. The spoken words are each
        slide's <aside class="say">, shown with "s". Labels with data-at="x y" are pinned to the shared scene.
-       Plot coordinates shared by the s-against-x slides: px = 900 + 70 x, py = 880 - 48 (s - 6). -->
+       Plot coordinates shared by the s-against-d slides (d up to a constant, from the scale and timer): px = 900 + 70 d, py = 880 - 48 (s - 6). -->
 
   <!-- 0. Title card -->
   <section class="slide" data-scene="title">
@@ -533,18 +533,14 @@
   </section>
 
   <!-- 8. The grinder, live the whole slide: the bean button grinds a bean through the burrs, and the
-       dial opens and closes the gap, down to s0 where the burrs touch. Beside it, the grind ratio becomes
-       d = c x (the test-shot side is a constant c).
-       Every rearrangement moves the written-out terms first; only on the next tap do they get a symbol.
-       Then, with no derivation, the result s = s0 + K x and its graph: s against x, read off the scale and
-       timer, a line that starts at s0 (burrs touch), not zero. Two unknowns, so two shots.
-       One shot fits any line through it, two shots fix the slope K and s0.
+       dial opens and closes the gap, down to s0 where the burrs touch. The grind ratio says which d we want;
+       the graph says which dial setting gives it: s against d, a straight line that starts at s0, not zero.
+       Two unknowns, s0 and the slope K, so two shots (next slide). No derivation on screen.
        The plot sits on the same pixels as the calibration plot on the next slide. Drawn by grinder() in the script. -->
-  <section class="slide" data-scene="grinder" data-steps="9">
-    <aside class="say"><p>Now turn the grind ratio into something the grinder understands. Here's the grinder. A bean goes in, the burrs crush it, and what comes out is about as big as the gap, <span class="tex">d</span>.</p><p>Gather each shot on its own side. The orange side is the test shot, but it could be any shot, so it's the same number every time. Call it <span class="tex">c</span>. So the grind size is <span class="tex">c</span> times the flow size <span class="tex">x</span>, read off the scale and the timer.</p><p>Turn the dial and the gap opens in step with it. But zero on the dial isn't zero gap: the burrs touch at <span class="tex">s_0</span>. So the dial against <span class="tex">x</span> is a straight line that starts at <span class="tex">s_0</span>, with slope <span class="tex">K</span>. Two unknowns, so two experiments. One shot is one point, and any line through it fits. A second shot pins it down: the slope <span class="tex">K</span>, and where the burrs touch, <span class="tex">s_0</span>.</p></aside>
+  <section class="slide" data-scene="grinder" data-steps="3">
+    <aside class="say"><p>The grind ratio tells me what grind size I want. Now I need the dial setting that gives it. Here's the grinder. A bean goes in, the burrs crush it, and what comes out is about as big as the gap, <span class="tex">d</span>.</p><p>Turn the dial and the gap opens in step with it, so dial against grind size is a straight line. But it's not proportional: zero on the dial isn't zero gap. The burrs touch at <span class="tex">s_0</span>.</p><p>So two unknowns: where the line starts, <span class="tex">s_0</span>, and how steep it is, <span class="tex">K</span>. Two unknowns, two experiments.</p></aside>
     <svg class="ill" viewBox="0 0 1920 1080">
       <defs>
-        <clipPath id="gClip"><rect x="902" y="150" width="900" height="728"/></clipPath>
         <radialGradient id="gKnobG" cx=".4" cy=".35"><stop offset="0" stop-color="#e9ecef"/><stop offset=".6" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5d646b"/></radialGradient>
         <radialGradient id="beanG" cx=".4" cy=".35"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#4a2e1a"/></radialGradient>
       </defs>
@@ -577,75 +573,35 @@
     <div class="step" data-step="1" data-until="2">
       <div class="block formula" style="left:1110px; top:380px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\frac{\mv{d}{d}}{\mv{d1}{\O{d_1}}} = \frac{\mv{m}{m}}{\mv{m1}{\O{m_1}}}\sqrt{\frac{\mv{r}{r}}{\mv{r1}{\O{r_1}}}\,\frac{\mv{t1}{\O{\Delta t_1}}}{\mv{t}{\Delta t}}}</span></div>
     </div>
-    <!-- tap 2: each shot on its own side -->
-    <div class="step" data-step="2" data-until="3">
-      <div class="block formula" style="left:1110px; top:380px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\frac{\mv{d}{d}}{\mv{m}{m}\sqrt{\mv{r}{r}/\mv{t}{\Delta t}}} = \frac{\mv{d1}{\O{d_1}}}{\mv{m1}{\O{m_1}}\sqrt{\mv{r1}{\O{r_1}}/\mv{t1}{\O{\Delta t_1}}}}</span></div>
-    </div>
-    <!-- tap 3: move first: d alone on the left, both groups still written out -->
-    <div class="step" data-step="3" data-until="4">
-      <div class="block formula" style="left:1110px; top:250px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\mv{d}{d} = \mv{c}{\frac{\mv{d1}{\O{d_1}}}{\mv{m1}{\O{m_1}}\sqrt{\mv{r1}{\O{r_1}}/\mv{t1}{\O{\Delta t_1}}}}}\;\mv{x}{\mv{m}{m}\sqrt{\mv{r}{r}/\mv{t}{\Delta t}}}</span></div>
-    </div>
-    <!-- tap 4: the orange group collapses into c, in place: c sits at the centre of the space the group held.
-         \swap keeps the group's space (hidden) and centres the symbol over it -->
-    <div class="step" data-step="4" data-until="5">
-      <div class="block formula" style="left:1110px; top:250px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\mv{d}{d} = \htmlClass{swap}{\htmlClass{hid}{\frac{\O{d_1}}{\O{m_1}\sqrt{\O{r_1}/\O{\Delta t_1}}}}\htmlClass{over}{\sym{c}{c}}}\;\mv{x}{m\sqrt{r/\Delta t}}</span></div>
-    </div>
-    <div class="step" data-step="4" data-until="7">
-      <div class="block formula" style="left:1110px; top:470px; width:400px; font-size:40px; text-align:center;"><span class="tex" data-display>\htmlClass{f late}{c := \frac{\O{d_1}}{\O{m_1}\sqrt{\O{r_1}/\O{\Delta t_1}}}}</span></div>
-    </div>
-    <!-- tap 5: the white group collapses into x, in place -->
-    <div class="step" data-step="5" data-until="6">
-      <div class="block formula" style="left:1110px; top:250px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\mv{d}{d} = \htmlClass{swap}{\htmlClass{hid}{\frac{\O{d_1}}{\O{m_1}\sqrt{\O{r_1}/\O{\Delta t_1}}}}\htmlClass{over}{\mv{c}{c}}}\;\htmlClass{swap}{\htmlClass{hid}{m\sqrt{r/\Delta t}}\htmlClass{over}{\sym{x}{x}}}</span></div>
-    </div>
-    <div class="step" data-step="5" data-until="7">
-      <div class="block formula" style="left:1510px; top:470px; width:380px; font-size:40px; text-align:center;"><span class="tex" data-display>\htmlClass{f late}{x := m\sqrt{r/\Delta t}}</span></div>
-    </div>
-    <!-- tap 6: pack them together -->
-    <div class="step" data-step="6" data-until="7">
-      <div class="block formula" style="left:1110px; top:250px; width:780px; font-size:52px; text-align:center;"><span class="tex" data-display>\mv{d}{d} = \mv{c}{c}\,\mv{x}{x}</span></div>
-    </div>
-    <!-- tap 7: no derivation, just the result: the dial is a straight line in x that doesn't start at zero.
-         Its intercept s0 (burrs touch) and slope K are the two unknowns; the graph draws in under it -->
-    <div class="step" data-step="7">
-      <div class="block formula f" style="--d:.1s; left:930px; top:180px; width:560px; font-size:52px; text-align:center;"><span class="tex" data-display>s = \R{s_0} + K\,\mv{x}{x}</span></div>
-      <div class="lab m f" style="--d:1.6s; left:1210px; top:290px; transform:translateX(-50%);">two unknowns</div>
+    <!-- tap 2: the dial against the grind: a straight line, but it starts at s0 where the burrs touch, not at zero.
+         The blue dot follows the dial -->
+    <div class="step" data-step="2">
       <svg class="ill" viewBox="0 0 1920 1080">
-        <path class="draw" style="--d:.5s; --t:1s" pathLength="1" d="M900 170 L900 880 L1780 880" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
-      </svg>
-      <div class="lab m f" style="--d:.9s; left:885px; top:120px;"><span class="tex">s</span></div>
-      <div class="lab m f" style="--d:.9s; left:925px; top:122px;">dial setting</div>
-      <div class="lab m f" style="--d:1.1s; left:1795px; top:860px;"><span class="tex">x</span></div>
-      <div class="lab m f" style="--d:1.1s; right:140px; top:905px;">how coarse it acted</div>
-      <div class="lab f" style="--d:1.4s; right:140px; top:960px; font-size:34px;"><span class="tex">x = m\sqrt{r/\Delta t}</span>&nbsp; <span style="color:var(--muted)">scale and timer</span></div>
-    </div>
-    <!-- tap 8: one shot, and every line through it fits -->
-    <div class="step" data-step="8">
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <g clip-path="url(#gClip)">
-          <g data-until="9" stroke="#f3e9dc" stroke-opacity=".14" stroke-width="3"><g class="f" style="--d:.6s">
-            <path d="M248 1829 L1870 -453"/><path d="M87 1695 L2031 -319"/><path d="M-167 1363 L2285 13"/><path d="M-255 1172 L2373 204"/>
-          </g></g>
-          <path id="gFan" stroke="#f3e9dc" stroke-width="4" fill="none" opacity="0"/>
+        <path class="draw" style="--d:.2s; --t:1s" pathLength="1" d="M900 170 L900 880 L1780 880" stroke="rgba(243,233,220,.5)" stroke-width="2" fill="none"/>
+        <path class="draw" style="--d:1s; --t:1s" pathLength="1" d="M900 810 L1705 194" stroke="#f3e9dc" stroke-opacity=".5" stroke-width="4" fill="none"/>
+        <g class="f" style="--d:1.6s">
+          <path id="gGuide" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="8 8" fill="none"/>
+          <circle id="gDot" r="13" fill="#bfe6ff"/>
         </g>
-        <circle class="a" style="--d:.1s" cx="1059" cy="688" r="14" fill="#d9a066"/>
-        <text class="n f" style="--d:.2s" x="880" y="698" text-anchor="end">10</text>
+        <circle class="a" style="--d:2s" cx="900" cy="810" r="11" fill="#e5484d"/>
       </svg>
+      <div class="lab m f" style="--d:.5s; left:885px; top:120px;"><span class="tex">s</span></div>
+      <div class="lab m f" style="--d:.5s; left:925px; top:122px;">dial setting</div>
+      <div class="lab m f" style="--d:.7s; left:1795px; top:860px;"><span class="tex">d</span></div>
+      <div class="lab m f" style="--d:.7s; right:140px; top:905px;">grind size</div>
+      <div class="lab f" style="--d:2.1s; left:925px; top:815px; color:var(--cancel);"><span class="tex">s_0</span> <span style="font-size:26px; color:var(--muted)">burrs touch</span></div>
     </div>
-    <!-- tap 9: a second shot, and only one line is left -->
-    <div class="step" data-step="9">
-      <svg class="ill" viewBox="0 0 1920 1080">
-        <circle class="a" style="--d:.1s" cx="1599" cy="275" r="14" fill="#d9a066"/>
-        <text class="n f" style="--d:.2s" x="880" y="285" text-anchor="end">18.6</text>
-        <circle class="a" style="--d:1.2s" cx="900" cy="810" r="12" fill="#e5484d"/>
-      </svg>
-      <div class="lab f" style="--d:1.3s; left:925px; top:815px; color:var(--cancel);"><span class="tex">s_0</span> <span style="font-size:26px; color:var(--muted)">burrs touch</span></div>
-      <div class="lab f" style="--d:1.1s; left:1330px; top:400px;">slope <span class="tex">K</span></div>
+    <!-- tap 3: two unknowns: where it starts, and how steep it is -->
+    <div class="step" data-step="3">
+      <div class="block formula f" style="--d:.1s; left:930px; top:180px; width:560px; font-size:52px; text-align:center;"><span class="tex" data-display>s = \R{s_0} + K\,d</span></div>
+      <div class="lab f" style="--d:.6s; left:1330px; top:400px;">slope <span class="tex">K</span></div>
+      <div class="lab m f" style="--d:1.2s; left:1210px; top:290px; transform:translateX(-50%);">two unknowns</div>
     </div>
-  </section>
+</section>
 
   <!-- 9. Two calibration shots, one line -->
   <section class="slide" data-scene="calib" data-steps="3">
-    <aside class="say"><p>Two calibration shots, one fine, one coarse. They don't test the model yet: they fit its two unknowns. Same speed on both clips: the fine one is still dripping long after the coarse one is done.</p><p>Each becomes a point. The line through them hits the axis where the burrs touch, and the target sits at 12.4. The app's solver and the closed form both give 12.4, a second check on the code.</p></aside>
+    <aside class="say"><p>Two calibration shots, one fine, one coarse. They don't test the model yet: they fit its two unknowns. Same speed on both clips: the fine one is still dripping long after the coarse one is done.</p><p>Each becomes a point: the grind ratio turns its scale and timer readings into its grind size. The line through them hits the axis where the burrs touch, and the target sits at 12.4. The app's solver and the closed form both give 12.4, a second check on the code.</p></aside>
     <div data-until="2">
       <!-- both at the same speed, each started near its button press, so the comparison is fair -->
       <figure class="vid" data-src="videos/cal10.mp4" data-start="0" data-clock="0.5" data-rate="6" style="left:100px; top:150px; width:840px; height:473px;"><video></video><span class="tag"><span class="tex">s = 10</span></span></figure>
@@ -663,10 +619,10 @@
         <circle class="a" style="--d:2.8s" cx="900" cy="810" r="12" fill="#e5484d"/>
       </svg>
       <div class="lab f" style="--d:2.9s; left:925px; top:815px; color:var(--cancel);"><span class="tex">s_0</span></div>
-      <div class="lab m f" style="--d:.2s; left:1795px; top:860px;"><span class="tex">x</span></div>
+      <div class="lab m f" style="--d:.2s; left:1795px; top:860px;"><span class="tex">d</span></div>
       <div class="lab m f" style="--d:.2s; left:885px; top:120px;"><span class="tex">s</span></div>
       <div class="lab m f" style="--d:.2s; left:925px; top:122px;">dial setting</div>
-      <div class="lab m f" style="--d:.2s; right:140px; top:905px;">how coarse it acted</div>
+      <div class="lab m f" style="--d:.2s; right:140px; top:905px;">grind size</div>
     </div>
     <div class="step" data-step="3">
       <svg class="ill" viewBox="0 0 1920 1080">
@@ -674,7 +630,7 @@
         <circle class="a" style="--d:.6s" cx="1207" cy="575" r="12" fill="#bfe6ff"/>
         <text class="n f" style="--d:.8s; fill:var(--water); font-size:34px" x="880" y="587" text-anchor="end">12.4</text>
       </svg>
-      <div class="lab w f c" style="--d:.4s; left:1207px; top:895px;"><span class="tex">x^*</span></div>
+      <div class="lab w f c" style="--d:.4s; left:1207px; top:895px;"><span class="tex">d^*</span></div>
       <div class="card a" style="--d:1.4s; left:120px; top:420px;">
         <div class="row"><span><span class="tex">s_\text{solver} = s_\text{formula}</span></span><span style="color:#7fd18b">✓</span><span></span></div>
       </div>
@@ -771,8 +727,8 @@
   const slides = [...document.querySelectorAll('.slide')];
   const names = slides.map(s => s.dataset.scene);
 
-  // The s-against-x plot after calibration, shared by the slides that come back to it.
-  // Points: shot 1 (x 2.27, s 10), shot 2 (9.98, 18.6), s0 7.46, target (4.39, 12.36).
+  // The s-against-d plot after calibration, shared by the slides that come back to it.
+  // Points: shot 1 (d 2.27, s 10), shot 2 (d 9.98, 18.6), s0 7.46, target (4.39, 12.36).
   document.querySelectorAll('.plot').forEach(el => {
     const dim = el.hasAttribute('data-dim');
     el.innerHTML = `
@@ -789,10 +745,10 @@
         <text class="n" x="880" y="285" text-anchor="end">18.6</text>
       </svg>
       <div class="lab" style="left:925px; top:815px; color:var(--cancel); opacity:${dim ? .4 : 1}"><span class="tex">s_0</span></div>
-      <div class="lab m" style="left:1795px; top:860px;"><span class="tex">x</span></div>
+      <div class="lab m" style="left:1795px; top:860px;"><span class="tex">d</span></div>
       <div class="lab m" style="left:885px; top:120px;"><span class="tex">s</span></div>
       <div class="lab m" style="left:925px; top:122px;">dial setting</div>
-      <div class="lab m" style="right:140px; top:905px;">how coarse it acted</div>`;
+      <div class="lab m" style="right:140px; top:905px;">grind size</div>`;
   });
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -1267,7 +1223,7 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- the grinder slide: burrs, a bean, a dial you drag, and the s-against-x plot ----------
+  // ---------- the grinder slide: burrs, a bean, a dial you drag, and the s-against-d plot ----------
   // The plot uses the calibration plot's pixels: s0 = 7.46 at (900, 810), the line runs to (1705, 194) at s = 20.29.
   const grinder = (() => {
     const S0 = 7.46, SMAX = 20.29, GAP = 9;            // GAP: px of burr gap per dial unit
@@ -1288,12 +1244,13 @@
       p.setAttribute('d', `M${330 + r0 * Math.sin(a)} ${905 - r0 * Math.cos(a)} L${330 + r1 * Math.sin(a)} ${905 - r1 * Math.cos(a)}`);
       p.setAttribute('stroke-width', big ? 4 : 2.5); ring.appendChild(p);
     }
-    let s = 13, k = 1, bean = -Infinity, fanT = 0, lockT = Infinity;
+    let s = 13, k = 1, bean = -Infinity;
     // the kept grain: born from the first grounds of each bean, it slides out to rest beside the gap
     let keep = null;
     const KEEP_X = 790, KEEP_MS = 700;
     const grounds = [], groundsEl = g('gGrounds');
     const gap = () => (s - S0) * GAP;
+    const onLine = () => { const u = (s - S0) / (SMAX - S0); return [900 + 805 * u, 810 - 616 * u]; };
     const BEAN_IN = 900, CRUSH = 1100;                  // ms: the bean slides in, then is crushed
 
     // drag the dial: the ring turns with the pointer, 20 degrees per unit of s
@@ -1319,9 +1276,6 @@
     function step(kk, prev) {
       k = kk;
       if (kk === 1 && prev !== 1) { bean = -Infinity; grounds.length = 0; groundsEl.textContent = ''; keep = null; g('gKeep').setAttribute('opacity', 0); g('gKeepLab').style.opacity = 0; }
-      if (kk === 8 && prev !== 8) fanT = performance.now();
-      if (kk >= 9 && prev < 9) lockT = performance.now() + 300;
-      if (kk < 9) lockT = Infinity;
     }
     function frame(now, dt) {
       const G = gap(), cy = TIP - G / 2, t = now - bean;
@@ -1363,17 +1317,12 @@
       g('gGapArrow').firstElementChild.setAttribute('d', G > 14
         ? `M130 ${TIP - G} L130 ${TIP} M120 ${TIP - G + 10} L130 ${TIP - G} L140 ${TIP - G + 10} M120 ${TIP - 10} L130 ${TIP} L140 ${TIP - 10}` : '');
       g('gGapLab').style.top = (cy - 26) + 'px';
-      // the dial
+      // the dial and the live point on the line
       g('gRing').setAttribute('transform', `rotate(${-(s - S0) * 20} 330 905)`);
       g('gS').textContent = s.toFixed(1);
-      // one shot: a line through it that keeps swinging; a second shot locks it onto the real line
-      if (k >= 8) {
-        const TRUE = Math.atan2(194 - 810, 1705 - 900), sw = TRUE + .32 * Math.sin((now - fanT) / 650);
-        const a = lerp(sw, TRUE, ease(clamp01((now - lockT) / 900)));
-        const ux = Math.cos(a), uy = Math.sin(a);
-        const f = g('gFan'); f.setAttribute('d', `M${1059 - 1400 * ux} ${688 - 1400 * uy} L${1059 + 1400 * ux} ${688 + 1400 * uy}`);
-        f.setAttribute('opacity', clamp01((now - fanT - 400) / 400));
-      }
+      const [px, py] = onLine();
+      g('gDot').setAttribute('cx', px); g('gDot').setAttribute('cy', py);
+      g('gGuide').setAttribute('d', `M900 ${py} L${px} ${py} L${px} 880`);
     }
     return { step, frame };
   })();
