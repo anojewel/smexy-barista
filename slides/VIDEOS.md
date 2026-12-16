@@ -6,7 +6,7 @@ Three clips, in `slides/videos/`, committed so that the GitHub Pages deck plays 
 |---|---|---|---|---|
 | `cal10.mp4` | `calibrate_10point0_flow.MOV` | 11 to 71, 960×540 | 9 MB | Calibration, setting 10: 18.3 g in, 14.7 g out, 52 s |
 | `cal186.mp4` | `calibrate_18point6_flow.MOV` | 3.5 to 19.5, 1280×720 | 5 MB | Calibration, setting 18.6: 16.0 g in, 56.0 g out, 9 s |
-| `shot124.mp4` | `predict_12point4_flow.MOV` | 12 to 21.2, 1280×720 | 3 MB | Shot 3 at the app's setting, 12.4: 17.0 g in, 54 g out, 9 s |
+| `shot124.mp4` | `predict_12point4_flow.MOV` | 12 to 21.2, 1280×720 | 3 MB | Shot 3 at the app's setting, 12.4: 17.0 g in, 54 g out, 16.6 s |
 
 The cuts were made with a short Swift script using AVFoundation, since there's no ffmpeg on this Mac. With ffmpeg, the same cut is:
 

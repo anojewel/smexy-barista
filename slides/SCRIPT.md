@@ -6,11 +6,11 @@ A beat-by-beat plan for the deck, rebuilt around the real shots from 2026-12-15.
 - **Say:** the spoken line, for the `<aside class="say">`.
 - **Rubric:** which grading point the beat covers (formulate, methods, verify, interpret, limitations).
 
-A title card, nine beats up to shot three, then why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
+A title card, ten beats up to shot three, then two beats on why it might have missed, and a thank-you. Beat numbers match slide numbers, with the title as slide 1. Every tap (arrow key or click) is one animation step, and nothing new appears on a timer. Math is seamless: a term that carries over glides from where it was into its place in the next equation, also from the end of one slide into the next (Darcy from 3 into 4, $k = Cd^2$ from 6 into 7, the grind ratio from 7 into 8). At a slow pace, the whole talk runs about 9 to 10 minutes.
 
 ## What changed
 
-The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 9 s. The talk is built as model, then checks, then experiment, so each part maps onto the rubric:
+The app's prediction missed. It said setting 12.4 would give 34 g in 30 s. The shot gave 54 g in 16.6 s. The talk is built as model, then checks, then experiment, so each part maps onto the rubric:
 
 1. **Model.** The derivation explains where 12.4 came from.
 2. **Verification.** The FVM solver against exact solutions: a uniform puck (error at round-off) and a puck whose $k$ changes with depth (error falls as $\Delta z^2$, second order). This checks the code, not the physics.
@@ -33,7 +33,7 @@ The verification numbers come from running `src/models.py`: the uniform case mat
 |---|---|---|---|---|
 | `calibrate_10point0_flow.MOV` (70 s) | Calibration 1, setting 10 | 18.3 g in, 14.7 g out, 52 s | Drips clearly visible from about 40 s to 65 s. The pitcher is lifted by hand from about 15 s to 35 s. | Same speed as clip 2 when shown side by side (see beat 9) |
 | `calibrate_18point6_flow.MOV` (19 s) | Calibration 2, setting 18.6 | 16.0 g in, 56.0 g out, 9 s | Thick, shaking stream from about 9 s to 15 s. Ends on a scale close-up at about 18 s. | 4× |
-| `predict_12point4_flow.MOV` (21 s) | Shot 3, setting 12.4 | 17.0 g in, 54 g out, 9 s | Stream clearly visible from about 15 s to 21 s. A hand covers the cup from about 7 s to 15 s. | 4× |
+| `predict_12point4_flow.MOV` (21 s) | Shot 3, setting 12.4 | 17.0 g in, 54 g out, 16.6 s | Stream clearly visible from about 15 s to 21 s. A hand covers the cup from about 7 s to 15 s. | 4× |
 
 I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the cut points in an editor.
 
@@ -49,11 +49,24 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ## 2. The problem
 
-**Screen.** This is the current *trial* scene: a row of cups, each with a different grind, most of them crossed out. They collapse into a single test shot with four labels: $d_1$, $m_1$, $r_1 m_1$, $\Delta t_1$. An arrow points to a second, empty shot labelled $d$, $m$, $r m$, $\Delta t$, with a "?" on $d$. Two pressure tags appear on the basket: $p(H) = \Delta p$ at the top and $p(0) = 0$ at the outlet.
+**Screen.** One move per tap.
 
-**Say.** "Finding the grind setting usually takes a lot of trial and error. I pull one test shot: grind $d_1$, dose $m_1$ in, $r_1 m_1$ out, in $\Delta t_1$. What grind $d$ gives the shot I want? The machine sets the pressure: $\Delta p$ on top, zero at the outlet."
+1. A row of cups, one per grind setting: 8, 14, 10 and 13 are crossed out, 11.5 is ticked.
+2. The cups give way to the rig, still and empty. $d_1, m_1$ appear at the basket and a grinder dial fades in at the bottom left.
+3. The dial turns under its pointer to $s_1$.
+4. The test shot pours and the timer runs, stopping at 28 s.
+5. $r_1 m_1$ appears by the cup and $\Delta t_1$ under the timer.
+6. $d = ?$ appears at the top left.
+7. The four test-shot labels fly into $d\big(d_1, m_1, r_1 m_1, \Delta t_1;\ rm, \Delta t\big) = ?$, then the targets $rm$ and $\Delta t$ fade in.
+8. The dial turns on from $s_1$ to $s$, and the "?" becomes $\to s$.
+9. $rm$ and $\Delta t$ fly down to the cup and the timer. The cup is empty again and the timer reads zero.
+10. The shot pours, the timer stops at 30 s, and *Hopefully* fades in above it.
 
-**Rubric:** formulate · about 35 s
+**Say.** "Finding the grind setting usually takes a lot of trial and error. I pull one test shot at setting $s_1$: grind $d_1$, dose $m_1$ in, $r_1 m_1$ out, in $\Delta t_1$. What grind $d$ gives the shot I want? The machine sets the pressure: $\Delta p$ on top, zero at the outlet."
+
+"So the grind I want depends on the test shot, and on what I want out: $rm$ in $\Delta t$. Turn the dial from $s_1$ to that setting $s$, pull the shot. The timer stops right at $\Delta t$. Hopefully."
+
+**Rubric:** formulate · about 60 s
 
 ## 3. Puck, Darcy
 
@@ -115,20 +128,37 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ## 8. From the grind ratio to the dial
 
-**Screen.** Two burrs on the left, with the gap $d$ between them. On the right, the grind ratio from beat 7, turned into $s - s_0 = Kx$ one move per tap. Terms glide from one line to the next.
+**Screen.** Two burrs on the left, with the gap $d$ between them. On the right, the grind ratio from beat 7, turned into $s - s_0 = Kx$ one move per tap. Terms glide from one line to the next. Each rearrangement happens with the terms still written out, and only the next tap swaps them for a symbol.
 
 1. The grind ratio: $\frac{d}{d_1} = \frac{m}{m_1}\sqrt{\frac{r}{r_1}\frac{\Delta t_1}{\Delta t}}$.
 2. Each shot gathers on its own side: $\frac{d}{m\sqrt{r/\Delta t}} = \frac{d_1}{m_1\sqrt{r_1/\Delta t_1}}$.
-3. An underbrace names the orange side $c$, since it's the same for any shot.
-4. $d = c\,x$, and $m\sqrt{r/\Delta t}$ glides down into $x := m\sqrt{r/\Delta t}$.
-5. The burrs close until they touch: $d = 0 \iff s = s_0$. Then $d = g\,(s - s_0)$ appears.
-6. $s - s_0$ glides up into $s - s_0 = Kx$, while $c$ and $g$ glide down into $K := c/g$.
+3. $d$ moves to the left on its own, both groups still written out: $d = \frac{d_1}{m_1\sqrt{r_1/\Delta t_1}}\,m\sqrt{r/\Delta t}$.
+4. The orange group collapses into $c$, right where it was, and $c := \frac{d_1}{m_1\sqrt{r_1/\Delta t_1}}$ fades in below.
+5. The white group collapses into $x$, right where it was, and $x := m\sqrt{r/\Delta t}$ fades in beside the $c$ definition.
+6. $c$ and $x$ pack together: $d = c\,x$.
+7. The burrs close until they touch: $d = 0 \iff s = s_0$. Then $d = g\,(s - s_0)$ appears.
+8. The two grinds are set equal and solved for the dial: $s - s_0 = \frac{c}{g}\,x$.
+9. Then $c/g$ collapses into $K$, giving $s - s_0 = Kx$, and $K := c/g$ fades in below.
 
 **Say.** "Now turn the grind ratio into something the grinder understands. Gather each shot on its own side. The orange side is the test shot, but it could be any shot, so it's the same number every time. Call it $c$. So the grind size is $c$ times the flow size $x$, read off the scale and the timer. The gap between the burrs sets the grind size. But zero on the dial isn't $d = 0$. That's wherever the burrs touch, $s_0$. If the gap opens in step with the dial, $d = g\,(s - s_0)$. Put the two together: $s - s_0 = Kx$. Two unknowns, so two calibration shots."
 
 **Rubric:** formulate · about 60 s
 
-## 9. Two calibration shots, one line
+## 9. The grinder, live
+
+**Screen.** The burrs on the left, a dial under them that I drag with the mouse, and on the right the same plot as beat 10, on the same pixels. Dragging the dial and pressing the button don't advance the slide. Taps anywhere else still do.
+
+1. The burrs, and a **Grind a bean** button above them. Pressing it sends a big bean into the burrs. The burrs shake left and right, the bean shrinks away, and round grounds about as wide as the gap $d$ come out the right side and fall.
+2. The dial and the plot appear: dial setting $s$ up, gap $d$ across. Dragging the dial opens or closes the gap, and a dot rides a straight line that starts at $s_0$, where the burrs touch. Press **Grind a bean** again to grind at the new gap, and the grounds come out at the new size.
+3. The line and the dot go away, since the gap can't be seen. The axis becomes $x = m\sqrt{r/\Delta t}$, "how coarse it acted", from the scale and the timer.
+4. One shot, at setting 10: one dot. A line through it keeps swinging, with faint lines fanned around it. Any line through one point fits.
+5. A second shot, at 18.6. The swinging line settles onto the one line through both dots, and "slope $K$" and $s_0$, "burrs touch", appear.
+
+**Say.** "What does the gap do? A bean goes in, the burrs crush it, and what comes out is about as big as the gap, $d$. Turn the dial and the gap opens. Plot the dial against the gap and it's a straight line, starting where the burrs touch, $s_0$. But I can't see the gap inside a grinder. What I can see is how coarse a shot acted, $x$, from the scale and the timer. One shot is one point, and any line through it fits. A second shot pins it down: the slope $K$, and where the burrs touch, $s_0$."
+
+**Rubric:** formulate (what $s - s_0 = Kx$ means) and methods (why two calibration shots) · about 50 s
+
+## 10. Two calibration shots, one line
 
 **Screen.** The two calibration clips play side by side **at the same speed**, so the comparison is fair: setting 10 on the left, 18.6 on the right. The right one gushes and finishes. The left one keeps dripping long after. Under each clip, a card holds its four numbers. Both clips shrink into dots on an $s$ against $x$ plot:
 
@@ -141,26 +171,38 @@ A line draws through the two dots and extends down to the axis, where it marks $
 
 **Rubric:** methods (calibration) and verify (solver against the formula) · about 50 s (the clips run under the speech)
 
-## 10. Shot three, at 12.4
+## 11. Shot three, at 12.4
 
-**Screen.** The plot stays. A hollow target circle pulses on the line at 12.4. **Hold for a beat: the audience should expect the shot to land there.** Then the `predict_12point4` clip plays in a box at left, at 4×. When it ends, its dot flies to the plot. It lands far to the right of the target, right below the 18.6 dot, at nearly the same $x$. A dashed arrow from the target to the real dot shows the miss, then a faint dashed line joins the real dot to the 18.6 dot to show they share an $x$.
+**Screen.** The plot stays. A hollow target circle pulses on the line at 12.4. **Hold for a beat: the audience should expect the shot to land there.** Then the `predict_12point4` clip plays in a box at left, at 4×. When it ends, its dot flies to the plot. It lands far to the right of the target, about halfway to the 18.6 dot. A dashed arrow from the target to the real dot shows the miss.
 
-**Say.** "Now validation: a shot the model never saw. I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right, right below the 18.6 shot. At 12.4 it ran almost as fast as a much coarser grind. So the flow jumps somewhere between 10 and 12.4, and a straight line through two points can't show that."
+**Say.** "Now validation: a shot the model never saw. I pulled it at 12.4. Where should it land? Right here. Where did it land? Far to the right, about halfway to the 18.6 shot. At 12.4 it ran far faster than the line said. So the flow changes much more between 10 and 12.4 than a straight line through two points can show."
 
 **Rubric:** verify (validation against an independent shot) and interpret · about 45 s
 
-## 11. Why it might have missed
+## 12. Why it might have missed: unsteady flow
 
-**Screen.** The heading *Why it might have missed*. Two unproven hypotheses, one per tap, each with the test that would check it:
+**Screen.** The heading *Why it might have missed*, then the first hypothesis with its test:
 
-1. **Unsteady flow at an extreme grind.** Setting 10 dribbled stop-start, not steady Darcy flow. Its point may not belong on the line, and two points always fit one. *Test:* calibrate with two steady shots near the target.
-2. **Porosity may not be constant.** Fines at the outlet, compression, or a different dose or tamp lower $\phi$, and $k$ falls steeply with it. Then one $k = Cd^2$ breaks down. *Test:* solve with $k(z)$, which the solver already handles.
+**Unsteady flow at an extreme grind.** Setting 10 dribbled stop-start, not steady Darcy flow. Its point may not belong on the line, and two points always fit one. *Test:* calibrate with two steady shots near the target.
 
-On the third tap: "Both unproven. Next: test them, then a better model."
+**Say.** "Why did it miss? I have two hypotheses, and neither is proven yet. First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily."
 
-**Say.** "Why did it miss? I have two hypotheses, and neither is proven yet. First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily. Second, the porosity may not be constant. Fines can wash down and collect at the outlet, the puck can squeeze under pressure, and a different dose or tamp packs it differently. All of these lower the porosity, and permeability falls steeply as porosity falls. Then one $k = Cd^2$ for the whole puck breaks down. The test: solve with $k(z)$, which the solver already handles, and which I verified earlier. So that's the next step: test both, and build a better model from what they show."
+**Rubric:** interpret and limitations · about 30 s
 
-**Rubric:** interpret and limitations, each hypothesis paired with its test · about 60 s
+## 13. Porosity may not be constant
+
+**Screen.** The heading *Porosity may not be constant*. Four taps:
+
+1. The two equations the audience already saw, side by side and captioned: $k = Cd^2$ (grind size) and $\frac{H}{H_1} = \frac{m}{m_1}$ (puck height).
+2. Under each, the porosity it hides, $\phi$ in red: $C := f(\phi)$, and $\rho_\text{b} = \frac{m}{AH} = (1-\phi)\,\rho_\text{s}$.
+3. "Fines and squeezing lower $\phi$ most at fine grinds, and $k$ falls steeply with it. That fits the miss: setting 10 ran too slow, so 12.4 was predicted too slow." *Test:* measure puck height at each setting.
+4. "Both unproven. Next: test them, then a better model."
+
+Backup for questions: the general form is $\frac{H}{H_1}\,\frac{\rho_\text{b}}{\rho_{\text{b},1}} = \frac{m}{m_1}$, so "same bulk density" is the step that needs constant $\phi$. Bigger grains alone don't change $\phi$: the gaps grow, but there are fewer of them. The spread of sizes (fines) and compression do.
+
+**Say.** "Second, the porosity may not be constant. Two equations you've seen rest on it: $k = Cd^2$, and height following the dose. The constant $C$ is $f(\phi)$, the porosity factor. And bulk density is just the solid fraction times the density of a coffee grain, so same bulk density means same porosity. One assumption, used twice. Finer grinds break it most. More fines fill the gaps between grains, and fine coffee squeezes more under the tamp and the pressure. Lower porosity makes the puck a bit shorter, but permeability falls much faster. That fits the miss: setting 10 would run slower than $d^2$ says, the line went through that slow point, so it predicted 12.4 too slow, and the real shot ran fast. The test is simple: tamp the same dose at each setting and measure the puck height. If it shrinks at fine settings, the porosity is dropping. And if fines collect at the outlet, I can solve with $k(z)$, which the solver already handles, and which I verified earlier. Both unproven. So that's the next step: test them, and build a better model from what they show."
+
+**Rubric:** interpret and limitations, the assumption traced to the two equations it sits in, with its test · about 75 s
 
 ## Thank you
 
