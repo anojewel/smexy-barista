@@ -2,6 +2,7 @@
 
 How much finer or coarser to grind for a new espresso dose, ratio or time, from one test shot. Darcy flow through the puck, solved with [sexyefdy](https://github.com/anojewel/sexyefdy).
 
+- `my_derivation.ipynb`: the derivation.
 - `app.py`: the Streamlit app.
 - `src/models.py`: basket, puck, shot and recipe, on top of sexyefdy.
 
