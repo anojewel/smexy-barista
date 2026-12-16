@@ -88,9 +88,9 @@ I sampled frames every 1.5 to 5 s, so these timings are approximate. Check the c
 
 ## 6. Finer grind, slower water
 
-**Screen.** The current *beds* scene. Two puck cross-sections side by side, one with coarse grains and one with fine. The gaps between grains glow as tubes, wider on the coarse side. Each tube's flow-speed arrow scales with the tube's radius squared. Then $r \propto d$ and $k \propto d^2$ appear.
+**Screen.** The current *beds* scene. Two puck cross-sections side by side, one with coarse grains and one with fine. The gaps between grains glow as tubes, wider on the coarse side. Each tube's flow-speed arrow scales with the tube's radius squared. Then $r \propto d$ and $k = f(\phi)\,d^2 = Cd^2$ appear.
 
-**Say.** "Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So $k \propto d^2$, and I call the constant $C$. For the prediction I take $k$ uniform through the puck, so everything has a closed form."
+**Say.** "Finer grind, slower water. The gaps between grains are like tiny tubes. A wider tube means faster water, because the walls that slow it down are further away. Same packing with bigger grains scales the gaps up too. So $k$ goes as $d^2$, times a factor that depends only on the porosity $\phi$, the empty fraction of the puck. My model holds porosity constant, so that factor becomes the constant $C$. For the prediction I take $k$ uniform through the puck, so everything has a closed form."
 
 **Rubric:** formulate, with the closure model and its reason · about 40 s
 
@@ -154,11 +154,11 @@ A line draws through the two dots and extends down to the axis, where it marks $
 **Screen.** The heading *Why it might have missed*. Two unproven hypotheses, one per tap, each with the test that would check it:
 
 1. **Unsteady flow at an extreme grind.** Setting 10 dribbled stop-start, not steady Darcy flow. Its point may not belong on the line, and two points always fit one. *Test:* calibrate with two steady shots near the target.
-2. **Permeability varies through the puck.** Fines may collect at the outlet, and the puck may compress. Then one $k = Cd^2$ for the whole puck breaks down. *Test:* solve with $k(z)$, which the solver already handles.
+2. **Porosity may not be constant.** Fines at the outlet, compression, or a different dose or tamp lower $\phi$, and $k$ falls steeply with it. Then one $k = Cd^2$ breaks down. *Test:* solve with $k(z)$, which the solver already handles.
 
 On the third tap: "Both unproven. Next: test them, then a better model."
 
-**Say.** "Why did it miss? I have two hypotheses, and neither is proven yet. First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily. Second, the permeability may change through the puck. Fines can wash down and collect at the outlet, and the puck can squeeze under pressure. Then one $k$ for the whole puck breaks down. The test: solve with $k(z)$, which the solver already handles, and which I verified earlier. So that's the next step: test both, and build a better model from what they show."
+**Say.** "Why did it miss? I have two hypotheses, and neither is proven yet. First, unsteady flow at an extreme grind. Setting 10 is far finer than the target, and it dribbled stop-start. That isn't steady Darcy flow, so its point may not belong on the line, and the line, and 12.4 with it, would be off. With only two points a straight line always fits, so the calibration couldn't warn me. The test: calibrate with two shots near the target, both flowing steadily. Second, the porosity may not be constant. Fines can wash down and collect at the outlet, the puck can squeeze under pressure, and a different dose or tamp packs it differently. All of these lower the porosity, and permeability falls steeply as porosity falls. Then one $k = Cd^2$ for the whole puck breaks down. The test: solve with $k(z)$, which the solver already handles, and which I verified earlier. So that's the next step: test both, and build a better model from what they show."
 
 **Rubric:** interpret and limitations, each hypothesis paired with its test · about 60 s
 
