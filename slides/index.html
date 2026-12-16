@@ -521,6 +521,8 @@
       <div class="lab f" style="--d:2.9s; left:925px; top:815px; color:var(--cancel);"><span class="tex">s_0</span></div>
       <div class="lab m f" style="--d:.2s; left:1795px; top:860px;"><span class="tex">x</span></div>
       <div class="lab m f" style="--d:.2s; left:885px; top:120px;"><span class="tex">s</span></div>
+      <div class="lab m f" style="--d:.2s; left:925px; top:122px;">dial setting</div>
+      <div class="lab m f" style="--d:.2s; right:140px; top:905px;">how coarse it acted</div>
     </div>
     <div class="step" data-step="3">
       <svg class="ill" viewBox="0 0 1920 1080">
@@ -631,7 +633,9 @@
       </svg>
       <div class="lab" style="left:925px; top:815px; color:var(--cancel); opacity:${dim ? .4 : 1}"><span class="tex">s_0</span></div>
       <div class="lab m" style="left:1795px; top:860px;"><span class="tex">x</span></div>
-      <div class="lab m" style="left:885px; top:120px;"><span class="tex">s</span></div>`;
+      <div class="lab m" style="left:885px; top:120px;"><span class="tex">s</span></div>
+      <div class="lab m" style="left:925px; top:122px;">dial setting</div>
+      <div class="lab m" style="right:140px; top:905px;">how coarse it acted</div>`;
   });
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -960,7 +964,11 @@
       if (+e.dataset.step > prev && +e.dataset.step <= k) e.querySelectorAll('video').forEach(startVideo);
     });
     history.replaceState(null, '', '#' + (idx + 1) + (k > 1 ? '.' + k : ''));
-    if (names[idx] === 'problem') pourStart = k >= 2 ? performance.now() + (instant ? 0 : 1000) : Infinity;
+    // the test shot starts once, on reaching step 2; later taps leave its clock running
+    if (names[idx] === 'problem') {
+      if (k < 2) pourStart = Infinity;
+      else if (instant || prev < 2) pourStart = performance.now() + (instant ? 0 : 1000);
+    }
   }
   function go(i, instant) {
     i = Math.max(0, Math.min(slides.length - 1, i));
